@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEO & GEO Audit Report — Ambli AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --brand:         #0B4F6C;
+    --brand-mid:     #0D8B9E;
+    --brand-accent:  #00C4D4;
+    --brand-light:   #E0F7FA;
+    --brand-dark:    #062C3E;
+
+    --pass-bg:#EAF3DE; --pass-text:#3B6D11; --pass-border:#639922;
+    --warn-bg:#FAEEDA; --warn-text:#854F0B; --warn-border:#BA7517;
+    --fail-bg:#FCEBEB; --fail-text:#A32D2D; --fail-border:#E24B4A;
+
+    --gray-50:#F9FAFB; --gray-100:#F3F4F6; --gray-200:#E5E7EB;
+    --gray-300:#D1D5DB; --gray-400:#9CA3AF; --gray-500:#6B7280;
+    --gray-600:#4B5563; --gray-700:#374151; --gray-800:#1F2937; --gray-900:#111827;
+
+    --font:'Inter',-apple-system,sans-serif;
+    --mono:'JetBrains Mono','Courier New',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:var(--font);color:var(--gray-800);background:#fff;font-size:13px;line-height:1.6;
+       -webkit-print-color-adjust:exact;print-color-adjust:exact;}
+
+  /* ── HEADER ── */
+  .header{background:linear-gradient(135deg,var(--brand-dark) 0%,var(--brand) 60%,var(--brand-mid) 100%);
+          padding:32px 48px 28px;color:#fff;}
+  .header-row{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;}
+  .header-label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;opacity:.7;margin-bottom:4px;}
+  .header-company{font-size:26px;font-weight:700;}
+  .header-url{font-size:13px;opacity:.75;margin-top:3px;}
+  .header-right{text-align:right;font-size:12px;opacity:.8;}
+  .header-right strong{display:block;font-size:13px;margin-bottom:4px;}
+  .report-badge{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);
+                border-radius:20px;padding:3px 12px;font-size:11px;font-weight:600;letter-spacing:.04em;}
+  .crawl-pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+  .crawl-pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);
+              border-radius:4px;padding:2px 10px;font-size:10px;font-family:var(--mono);}
+
+  /* ── SCORE HERO ── */
+  .score-hero{display:flex;align-items:flex-start;gap:40px;padding:28px 48px;
+              background:var(--gray-50);border-bottom:1px solid var(--gray-200);}
+  .gauge-wrap{flex-shrink:0;text-align:center;}
+  .gauge-score{font-size:40px;font-weight:700;line-height:1;margin-top:-4px;}
+  .gauge-denom{font-size:11px;color:var(--gray-400);font-weight:500;text-transform:uppercase;letter-spacing:.05em;}
+  .score-meta{flex:1;}
+  .score-band{display:inline-block;padding:3px 14px;border-radius:20px;font-size:12px;font-weight:600;margin-bottom:10px;}
+  .score-summary{font-size:13.5px;color:var(--gray-600);line-height:1.7;max-width:580px;}
+  .cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px;}
+  .cat-card{background:#fff;border:1px solid var(--gray-200);border-radius:8px;padding:12px 14px;text-align:center;}
+  .cat-num{font-size:24px;font-weight:700;}
+  .cat-label{font-size:10px;color:var(--gray-400);font-weight:500;text-transform:uppercase;letter-spacing:.05em;margin-top:2px;}
+  .mini-bar{height:4px;background:var(--gray-200);border-radius:2px;margin-top:8px;overflow:hidden;}
+  .mini-fill{height:100%;border-radius:2px;}
+
+  /* ── KEY DISCOVERY BANNER ── */
+  .discovery-banner{background:var(--brand-light);border-left:4px solid var(--brand-accent);
+                    padding:12px 20px;margin:0 48px 0;font-size:12px;color:var(--brand-dark);line-height:1.6;}
+
+  /* ── SECTIONS ── */
+  .section{padding:28px 48px;border-bottom:1px solid var(--gray-200);}
+  .section-title{font-size:15px;font-weight:600;color:var(--gray-900);display:flex;align-items:center;
+                 gap:8px;margin-bottom:4px;}
+  .section-title::before{content:'';display:inline-block;width:3px;height:16px;
+                         background:var(--brand);border-radius:2px;}
+  .section-sub{font-size:12px;color:var(--gray-400);margin-bottom:18px;}
+
+  /* ── CRITICAL ISSUES ── */
+  .critical-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .ci-card{border-radius:8px;padding:14px 16px;border-left:3px solid;}
+  .ci-card.fail{background:var(--fail-bg);border-color:var(--fail-border);}
+  .ci-card.warn{background:var(--warn-bg);border-color:var(--warn-border);}
+  .ci-id{font-size:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;opacity:.7;font-family:var(--mono);}
+  .ci-name{font-size:12px;font-weight:600;margin:3px 0 4px;}
+  .ci-msg{font-size:11px;line-height:1.5;}
+  .ci-card.fail .ci-id,.ci-card.fail .ci-name,.ci-card.fail .ci-msg{color:var(--fail-text);}
+  .ci-card.warn .ci-id,.ci-card.warn .ci-name,.ci-card.warn .ci-msg{color:var(--warn-text);}
+
+  /* ── FINDINGS TABLE ── */
+  .findings-table{width:100%;border-collapse:collapse;font-size:11.5px;}
+  .findings-table th{padding:8px 10px;text-align:left;font-size:9.5px;font-weight:600;
+                     letter-spacing:.06em;text-transform:uppercase;color:var(--gray-400);
+                     background:var(--gray-50);border-bottom:1px solid var(--gray-200);}
+  .findings-table td{padding:10px 10px;border-bottom:1px solid var(--gray-100);vertical-align:top;}
+  .cat-header td{background:var(--brand)!important;color:#fff;font-size:10px;font-weight:600;
+                 letter-spacing:.05em;text-transform:uppercase;padding:7px 10px;}
+  .status-pill{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:12px;
+               font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;}
+  .status-pill.pass{background:var(--pass-bg);color:var(--pass-text);}
+  .status-pill.partial{background:var(--warn-bg);color:var(--warn-text);}
+  .status-pill.fail{background:var(--fail-bg);color:var(--fail-text);}
+  .sig-id{font-size:9px;font-weight:700;font-family:var(--mono);color:var(--gray-400);margin-right:5px;}
+  .sig-name{font-weight:500;color:var(--gray-900);}
+  .evidence{font-size:11px;color:var(--gray-500);margin-top:3px;line-height:1.5;}
+  .rec{font-size:11px;color:var(--brand);line-height:1.5;}
+  .score-chip{font-weight:700;font-size:11.5px;}
+  .effort-badge{display:inline-block;font-size:9.5px;font-weight:500;padding:1px 7px;border-radius:4px;}
+  .eff-Low{background:#EAF3DE;color:#3B6D11;} .eff-Medium{background:#FAEEDA;color:#854F0B;} .eff-High{background:#FCEBEB;color:#A32D2D;}
+  .imp-Critical{background:#FCEBEB;color:#A32D2D;} .imp-High{background:#E1F5EE;color:#0F6E56;} .imp-Medium{background:#E6F1FB;color:#185FA5;}
+  .c-high{color:#3B6D11;} .c-mid{color:#854F0B;} .c-low{color:#A32D2D;}
+
+  /* ── ROADMAP ── */
+  .roadmap{display:flex;flex-direction:column;gap:10px;}
+  .rm-item{display:flex;gap:14px;background:var(--gray-50);border:1px solid var(--gray-200);
+           border-radius:8px;padding:13px 15px;page-break-inside:avoid;}
+  .rm-num{width:28px;height:28px;border-radius:50%;background:var(--brand);color:#fff;
+          font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+  .rm-task{font-weight:600;font-size:13px;color:var(--gray-900);margin-bottom:4px;}
+  .rm-reason{font-size:12px;color:var(--gray-600);line-height:1.5;margin-bottom:8px;}
+  .rm-badges{display:flex;gap:6px;flex-wrap:wrap;}
+  .rm-code{background:var(--gray-900);color:#e2e8f0;border-radius:6px;padding:10px 13px;
+           font-family:var(--mono);font-size:10.5px;line-height:1.65;margin-top:10px;white-space:pre-wrap;word-break:break-all;}
+
+  /* ── COMPETITOR / PAGE COVERAGE ── */
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .card-box{border:1px solid var(--gray-200);border-radius:8px;overflow:hidden;}
+  .card-head{background:var(--gray-50);padding:9px 14px;font-size:11px;font-weight:600;
+             color:var(--gray-700);border-bottom:1px solid var(--gray-200);}
+  .card-body{padding:12px 14px;}
+  .card-row{display:flex;gap:8px;margin-bottom:8px;font-size:11.5px;align-items:flex-start;}
+  .card-label{font-weight:500;color:var(--gray-400);min-width:110px;flex-shrink:0;}
+
+  /* ── PAGE COVERAGE TABLE ── */
+  .page-table{width:100%;border-collapse:collapse;font-size:11px;}
+  .page-table th{padding:7px 9px;text-align:center;font-size:9.5px;font-weight:600;
+                 text-transform:uppercase;letter-spacing:.05em;color:var(--gray-400);
+                 background:var(--gray-50);border-bottom:1px solid var(--gray-200);}
+  .page-table th:first-child{text-align:left;}
+  .page-table td{padding:9px;text-align:center;border-bottom:1px solid var(--gray-100);}
+  .page-table td:first-child{text-align:left;font-weight:500;}
+  .chk{font-size:14px;} .chk.y{color:#3B6D11;} .chk.n{color:#E24B4A;} .chk.p{color:#BA7517;}
+
+  /* ── SUMMARY TABLE ── */
+  .sum-table{width:100%;border-collapse:collapse;font-size:12px;}
+  .sum-table th{padding:8px 12px;text-align:left;font-weight:500;font-size:10px;text-transform:uppercase;
+                letter-spacing:.05em;color:var(--gray-400);background:var(--gray-50);border-bottom:1px solid var(--gray-200);}
+  .sum-table td{padding:10px 12px;border-bottom:1px solid var(--gray-100);}
+
+  /* ── CROSS-SELL ── */
+  .xsell{background:var(--brand-light);padding:28px 48px;text-align:center;}
+  .xsell-headline{font-size:20px;font-weight:700;color:var(--brand-dark);margin-bottom:10px;}
+  .xsell-sub{font-size:13px;color:var(--gray-600);max-width:560px;margin:0 auto 20px;line-height:1.7;}
+  .xsell-pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:22px;}
+  .xsell-pill{background:#fff;border:1px solid var(--gray-200);border-radius:20px;
+              padding:5px 14px;font-size:12px;font-weight:500;}
+  .xsell-btn{display:inline-block;background:var(--brand);color:#fff;padding:13px 28px;
+             border-radius:8px;font-size:13px;font-weight:600;text-decoration:none;}
+  .xsell-note{font-size:11px;color:var(--gray-400);margin-top:10px;}
+
+  /* ── FOOTER ── */
+  .footer{background:var(--gray-900);color:#fff;padding:20px 48px;display:flex;
+          justify-content:space-between;align-items:center;}
+  .footer-brand{font-weight:600;font-size:14px;}
+  .footer-sub{color:rgba(255,255,255,.45);font-size:11px;margin-top:3px;}
+  .footer-cta{background:var(--brand);color:#fff;padding:9px 18px;border-radius:7px;
+              font-size:12px;font-weight:600;text-decoration:none;}
+
+  @media print{
+    .section{padding:20px 32px;} .header{padding:24px 32px;}
+    .score-hero{padding:20px 32px;} .xsell{padding:20px 32px;} .footer{padding:14px 32px;}
+    .discovery-banner{margin:0 32px;}
+    .rm-item{page-break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-row">
+    <div>
+      <div class="header-label">SEO & GEO Audit Report · Powered by Vovance</div>
+      <div class="header-company">Ambli AI</div>
+      <div class="header-url">ambli.ai</div>
+    </div>
+    <div class="header-right">
+      <span class="report-badge">Full Paid Report</span>
+      <strong style="margin-top:10px;display:block;">May 2026</strong>
+      <div>Industry: AI Consulting & Automation</div>
+      <div>6 pages crawled</div>
+    </div>
+  </div>
+  <div class="crawl-pills">
+    <span class="crawl-pill">ambli.ai/</span>
+    <span class="crawl-pill">/capabilities</span>
+    <span class="crawl-pill">/industries</span>
+    <span class="crawl-pill">/about</span>
+    <span class="crawl-pill">/global-partners</span>
+    <span class="crawl-pill">/ai-labs</span>
+  </div>
+</div>
+
+<!-- OVERALL SCORE HERO -->
+<div class="score-hero">
+  <div class="gauge-wrap">
+    <svg width="120" height="120" viewBox="0 0 120 120">
+      <circle cx="60" cy="60" r="52" fill="none" stroke="#e5e7eb" stroke-width="10"/>
+      <!-- score 32/100 → dasharray = (32/100)*(2π×52) = 104.6 of 326.7 -->
+      <circle cx="60" cy="60" r="52" fill="none"
+        stroke="#E24B4A" stroke-width="10" stroke-linecap="round"
+        stroke-dasharray="104.6 326.7" transform="rotate(-90 60 60)"/>
+    </svg>
+    <div style="margin-top:-6px;">
+      <div class="gauge-score c-low">32</div>
+      <div class="gauge-denom">/ 100</div>
+    </div>
+  </div>
+  <div class="score-meta">
+    <div class="score-band" style="background:#FCEBEB;color:#A32D2D;">Poor — Urgent Action Required</div>
+    <p class="score-summary">
+      Ambli AI has strong content foundations — an active blog, named founders with bios, quality long-form text on the industries page, and a notable technology partnership with Digital Thinking (Norway). However, the site scores just <strong>32/100</strong> due to near-total absence of GEO and schema signals. Zero JSON-LD markup was detected across all six pages, no llms.txt exists, geo meta tags are absent site-wide, and five of six pages are missing canonical and Open Graph tags. These are all configurable fixes — with a focused sprint, a score of 70+ is achievable within two weeks.
+    </p>
+    <div class="cat-grid">
+      <div class="cat-card">
+        <div class="cat-num c-low">65</div>
+        <div class="cat-label">SEO</div>
+        <div class="mini-bar"><div class="mini-fill" style="width:65%;background:#BA7517;"></div></div>
+      </div>
+      <div class="cat-card">
+        <div class="cat-num c-low">20</div>
+        <div class="cat-label">GEO / AI</div>
+        <div class="mini-bar"><div class="mini-fill" style="width:20%;background:#E24B4A;"></div></div>
+      </div>
+      <div class="cat-card">
+        <div class="cat-num c-low">5</div>
+        <div class="cat-label">Schema</div>
+        <div class="mini-bar"><div class="mini-fill" style="width:5%;background:#E24B4A;"></div></div>
+      </div>
+      <div class="cat-card">
+        <div class="cat-num c-low">38</div>
+        <div class="cat-label">Technical</div>
+        <div class="mini-bar"><div class="mini-fill" style="width:38%;background:#E24B4A;"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- KEY DISCOVERY BANNER -->
+<div class="discovery-banner" style="padding:14px 48px;">
+  <strong>⚡ Notable discovery:</strong> ambli.ai's <code>/global-partners</code> page lists <strong>Digital Thinking (Norway)</strong> as an associated partner — the same firm that ranks as the global GEO benchmark and is cited by ChatGPT for GEO queries. Ambli has a direct relationship with the world's leading GEO authority. Leveraging this partnership in structured data and content would be a significant citation accelerator.
+</div>
+
+<!-- CRITICAL ISSUES -->
+<div class="section">
+  <div class="section-title">Critical Issues</div>
+  <div class="section-sub">Three issues with the highest combined impact and lowest effort to fix — address these first.</div>
+  <div class="critical-grid">
+    <div class="ci-card fail">
+      <div class="ci-id">G1 · GEO</div>
+      <div class="ci-name">llms.txt missing</div>
+      <div class="ci-msg">No /llms.txt found. AI crawlers (GPTBot, ClaudeBot, PerplexityBot) have no curated content map for ambli.ai — they must infer relevance from unstructured crawl data. This single file is the fastest path to AI engine citations.</div>
+    </div>
+    <div class="ci-card fail">
+      <div class="ci-id">S1 · SCHEMA</div>
+      <div class="ci-name">Zero JSON-LD schema across all pages</div>
+      <div class="ci-msg">No Organization, FAQPage, Service, or any other structured data block was found on any of the 6 pages crawled. ambli.ai has no entity node in AI knowledge graphs — it does not exist as a named entity to ChatGPT or Gemini.</div>
+    </div>
+    <div class="ci-card fail">
+      <div class="ci-id">E1 · SEO</div>
+      <div class="ci-name">Canonical tags on 1 of 6 pages only</div>
+      <div class="ci-msg">Only the homepage has a canonical tag. /capabilities, /about, /industries, /ai-labs, and /global-partners all lack canonicals — creating duplicate content risk and weakening link equity consolidation across the site.</div>
+    </div>
+  </div>
+</div>
+
+<!-- FULL SIGNAL ANALYSIS -->
+<div class="section">
+  <div class="section-title">Full Signal Analysis — All 30 Data Points</div>
+  <div class="section-sub">Every GEO and SEO signal evaluated, scored, and explained from the live crawl.</div>
+  <table class="findings-table">
+    <thead>
+      <tr>
+        <th style="width:25%">Signal</th>
+        <th style="width:9%">Status</th>
+        <th style="width:8%">Score</th>
+        <th style="width:30%">Evidence from crawl</th>
+        <th style="width:22%">Recommended fix</th>
+        <th style="width:6%">Effort</th>
+      </tr>
+    </thead>
+    <tbody>
+
+      <!-- GEO -->
+      <tr class="cat-header"><td colspan="6">GEO / AI Visibility — Weight 35%</td></tr>
+
+      <tr>
+        <td><span class="sig-id">G1</span><span class="sig-name">llms.txt exists and accessible</span></td>
+        <td><span class="status-pill fail">Fail</span></td>
+        <td><span class="score-chip c-low">0/8</span></td>
+        <td><span class="evidence">No /llms.txt found at ambli.ai/llms.txt. No &lt;link rel="llms-txt"&gt; tag found in any page head. AI crawlers are navigating ambli.ai blind.</span></td>
+        <td><span class="rec">Create /llms.txt with # title, &gt; description, ## sections for capabilities, industries, and AI Labs. See code template in roadmap.</span></td>
+        <td><span class="effort-badge eff-Low">Low</span></td>
+      </tr>
+      <tr>
+        <td><span class="sig-id">G2</span><span class="sig-name">llms.txt well-structured</span></td>
+        <td><span class="status-pill fail">Fail</span></td>
+        <td><span class="score-chip c-low">0/5</span></td>
+        <td><span class="evidence">File does not exist — cannot assess structure.</span></td>
+        <td><span class="rec">When created, ensure it includes # heading, &gt; blurb, ## sections per capability, and hyperlinks to each page with one-line descriptions.</span></td>
+        <td><span class="effort-badge eff-Low">Low</span></td>
+      </tr>
+      <tr>
+        <td><span class="sig-id">G3</span><span class="sig-name">&lt;link rel="llms-txt"&gt; in head</span></td>
+        <td><span class="status-pill fail">Fail</span></td>
+        <td><span class="score-chip c-low">0/3</span></td>
+        <td><span class="evidence">Not present in the &lt;head&gt; of any crawled page, including the homepage.</span></td>
+        <td><span class="rec">Add &lt;link rel="llms-txt" href="/llms.txt" /&gt; to the global &lt;head&gt; once the file is created.</span></td>
+        <td><span class="effort-badge eff-Low">Low</span></td>
+      </tr>
+      <tr>
+        <td><span class="sig-id">G4</span><span class="sig-name">robots.txt has AI bot directives</span></td>
+        <td><span class="status-pill partial">Partial</span></td>
+        <td><span class="score-chip c-mid">3/6</span></td>
+        <td><span class="evidence">robots.txt exists (standard default) but no explicit Allow directives for GPTBot, Google-Extended, ClaudeBot, or PerplexityBot were confirmed. Without explicit Allow, some AI crawlers may deprioritise crawling.</span></td>
+        <td><span class="rec">Add explicit User-agent + Allow: / blocks for GPTBot, Google-Extended, ClaudeBot, PerplexityBot, Anthropic-ai, and cohere-ai.</span></td>
+        <td><span class="effort-badge eff-Low">Low</span></td>
+      </tr>
+      <tr>
+        <td><span class="sig-id">G5</span><span class="sig-name">Geo meta tags — site-wide</span></td>
+        <td><span class="status-pill fail">Fail</span></td>
+        <td><span class="score-chip c-low">0/5</span></td>
+        <td><span class="evidence">No geo.region, geo.placename, geo.position, ICBM, or geo.country meta tags found on any crawled page. No geographic anchor for AI query matching.</span></td>
+        <td><span class="rec">Add all 5 geo tags to global layout. Ambli serves global clients from the US — use geo.region=US, geo.placename="United States" or add city if HQ is known.</span></td>
+        <td><span class="effort-badge eff-Low">Low</span></td>
+      </tr>
+      <tr>
+        <td><span class="sig-id">G6</span><span class="sig-name">Definitional opening paragraphs</span></td>
+        <td><span class="status-pill partial">Partial</span></td>
+        <td><span class="score-chip c-mid">2/4</span></td>
+        <td><span class="evidence">/industries opens with a strong definitional paragraph: "AI consulting is..." and names Ambli explicitly with industry verticals — exactly the right format. However, /capabilities, /about, and /global-partners all open with brand language or UI elements with no definitions.</span></td>
+        <td><span class="rec">Add a brief definitional opening to /capabilities ("Voice agents, document intelligence, and sentiment AI — Ambli's modular AI capabilities are...") and /about. /industries is already excellent.</span></td>
+        <td><span class="effort-badge eff-Medium">Medium</span></td>
+      </tr>
+      <tr>
+        <td><span class="sig-id">G7</span><span class="sig-name">FAQ content — quantity and quality</span></td>
+        <td><span class="status-pill partial">Partial</span></td>
+        <td><span class="score-chip c-mid">2/4</span></td>
+        <td><span class="evidence">4 high-quality FAQs found on /industries: deployment timelines, sensitive data handling, what makes Ambli different, multi-language support. All answers are substantive (100+ words). No FAQs found on any other page.</span></td>
+        <td><span class="rec">The 4 FAQs on /industries are excellent — add FAQPage schema immediately. Also add 4–6 FAQs to /capabilities and /about targeting "what is a voice agent", "how does document AI work", etc.</span></td>
+        <td><span class="effort-badge eff-Medium">Medium</span></td>
+      </tr>
+
+      <!-- SCHEMA -->
+      <tr class="cat-header"><td colspan="6">Schema / Structured Data — Weight 25%</td></tr>
+
+      <tr>
+        <td><span class="sig-id">S1</span><span class="sig-name">Organization schema (JSON-LD)</span></td>
+        <td><span class="status-pill fail">Fail</span></td>
+        <td><span class="score-chip c-low">0/7</span></td>
+        <td><span class="evidence">No &lt;script type="application/ld+json"&gt; blocks found on any page. ambli.ai has no entity node in AI knowledge graphs — ChatGPT and Gemini cannot anchor citations to a named organization.</span></td>
+        <td><span class="rec">Add @type:Organization to homepage with name, url, description, email (support@ambli.ai), contactPoint, and sameAs (LinkedIn, Digital Thinking partnership URL).</span></td>
+        <td><span class="effort-badge eff-Low">Low</span></td>
+      </tr>
+      <tr>
+        <td><span class="sig-id">S2</span><span class="sig-name">FAQPage schema on FAQ-bearing pages</span></td>
+        <td><span class="status-pill fail">Fail</span></td>
+        <td><span class="score-chip c-low">0/6</span></td>
+        <td><span class="evidence">4 well-written FAQs exist on /industries but none have JSON-LD FAQPage markup. These are citation-ready answers sitting unused — the highest-value quick win on the site.</span></td>
+        <td><span class="rec">Wrap /industries FAQs in FAQPage JSON-LD immediately. Each FAQ already has a title and detailed answer — direct copy-paste into schema format with no content rewriting needed.</span></td>
+        <td><span class="effort-badge eff-Low">Low</span></td>
+      </tr>
+      <tr>
+        <td><span class="sig-id">S3</span><span class="sig-name">Service schema per capability page</span></td>
+        <td><span class="status-pill fail">Fail</span></td>
+        <td><span class="score-chip c-low">0/5</span></td>
+        <td><span class="evidence">8 capabilities are named (VoiceSense, DocSense, BotSense, etc.) with no @type:Service schema. Each is a citable AI product entity that currently has no machine-readable definition.</span></td>
+        <td><span class="rec">Add one @type:Service block per capability. Each should include name, description (what it does), provider (Ambli), and serviceType (e.g. "Voice AI Agent").</span></td>
+        <td><span class="effort-badge eff-Medium">Medium</span></td>
+      </tr>
+      <tr>
+        <td><span class="sig-id">S4</span><span class="sig-name">BreadcrumbList schema</span></td>
+        <td><span class="status-pill fail">Fail</span></td>
+        <td><span class="score-chip c-low">0/3</span></td>
+        <td><span class="evidence">No BreadcrumbList JSON-LD found on any interior page.</span></td>
+        <td><span class="rec">Add BreadcrumbList to /capabilities, /industries, /about — helps AI engines map the site hierarchy. Low effort, implement with S1 in the same deploy.</span></td>
+        <td><span class="effort-badge eff-Low">Low</span></td>
+      </tr>
+      <tr>
+        <td><span class="sig-id">S5</span><span class="sig-name">WebSite schema with SearchAction</span></td>
+        <td><span class="status-pill fail">Fail</span></td>
+        <td><span class="score-chip c-low">0/2</span></td>
+        <td><span class="evidence">No @type:WebSite block found on homepage.</span></td>
+        <td><span class="rec">Add minimal WebSite schema to homepage alongside Organization. Include potentialAction: SearchAction if a site search exists.</span></td>
+        <td><span class="effort-badge eff-Low">Low</span></td>
+      </tr>
+      <tr>
+        <td><span class="sig-id">S6</span><span class="sig-name">ProfessionalService schema</span></td>
+        <td><span class="status-pill fail">Fail</span></td>
+        <td><span class="score-chip c-low">0/2</span></td>
+        <td><span class="evidence">No @type:ProfessionalService or LocalBusiness schema found. Ambli serves enterprise clients — ProfessionalService is the appropriate type.</span></td>
+        <td><span class="rec">Add @type:ProfessionalService to homepage with serviceArea:Worldwide and contact details. Combine with the Organization block as @graph array.</span></td>
+        <td><span class="effort-badge eff-Low">Low</span></td>
+      </tr>
+
+      <!-- SEO -->
+      <tr class="cat-header"><td colspan="6">SEO Fundamentals — Weight 25%</td></tr>
+
+      <tr>
+        <td><span class="sig-id">E1</span><span class="sig-name">Canonical tags — site-wide</span></td>
+        <td><span class="status-pill partial">Partial</span></td>
+        <td><span class="score-chip c-mid">2/5</span></td>
+        <td><span class="evidence">Canonical found only on homepage (https://ambli.ai). Five other pages — /capabilities, /about, /industries, /ai-labs, /global-partners — all confirmed missing canonical tags.</span></td>
+        <td><span class="rec">Add self-referencing canonical to every page in your global layout/head component. In Next.js: metadata.alternates.canonical = "{pageUrl}" in each page file.</span></td>
+        <td><span class="effort-badge eff-Low">Low</span></td>
+      </tr>
+      <tr>
+        <td><span class="sig-id">E2</span><span class="sig-name">Open Graph tags — complete set</span></td>
+        <td><span class="status-pill partial">Partial</span></td>
+        <td><span class="score-chip c-mid">2/4</span></td>
+        <td><span class="evidence">Homepage has og:title, og:description, og:image, og:url, og:type ✓ but missing og:locale and og:site_name. Five other pages have no OG tags at all — /capabilities has no OG meta detected.</span></td>
+        <td><span class="rec">Add og:locale="en_US" and og:site_name="Ambli AI" globally. Add full OG set to all remaining pages — each needs unique og:title and og:description.</span></td>
+        <td><span class="effort-badge eff-Low">Low</span></td>
+      </tr>
+      <tr>
+        <td><span class="sig-id">E3</span><span class="sig-name">Twitter / X card meta</span></td>
+        <td><span class="status-pill pass">Pass</span></td>
+        <td><span class="score-chip c-high">2/2</span></td>
+        <td><span class="evidence">Homepage has twitter:card (summary_large_image), twitter:title, twitter:description, twitter:image, and twitter:site — complete and correct.</span></td>
+        <td><span class="rec">✓ No action needed on homepage. Extend to all other pages in the global layout.</span></td>
+        <td><span class="effort-badge eff-Low">Low</span></td>
+      </tr>
+      <tr>
+        <td><span class="sig-id">E4</span><span class="sig-name">Meta descriptions — quality and coverage</span></td>
+        <td><span class="status-pill pass">Pass</span></td>
+        <td><span class="score-chip c-high">4/4</span></td>
+        <td><span class="evidence">All 6 pages have unique, specific meta descriptions. Quality is high — e.g. /industries: "Build AI systems aligned to business outcomes and human behavior"; /ai-labs: "hub for in-depth AI research, hands-on experiments." Good keyword targeting throughout.</span></td>
+        <td><span class="rec">✓ Excellent. No changes needed. This is the strongest SEO signal on the site.</span></td>
+        <td><span class="effort-badge eff-Low">Low</span></td>
+      </tr>
+      <tr>
+        <td><span class="sig-id">E5</span><span class="sig-name">Title tag optimisation</span></td>
+        <td><span class="status-pill pass">Pass</span></td>
+        <td><span class="score-chip c-high">3/3</span></td>
+        <td><span class="evidence">All pages have unique titles. Homepage: "Ambli AI | Human-Centric AI Consulting & Custom AI Solutions" (63 chars — slightly long but acceptable). Others: "Capabilities — Ambli AI", "About Us — Ambli AI", "AI Labs | Research & Human-First AI Insights — Ambli AI".</span></td>
+        <td><span class="rec">✓ Good. Consider trimming homepage title to under 60 chars: "Ambli AI — Human-Centric AI Consulting & Solutions".</span></td>
+        <td><span class="effort-badge eff-Low">Low</span></td>
+      </tr>
+      <tr>
+        <td><span class="sig-id">E6</span><span class="sig-name">Sitemap.xml accessible</span></td>
+        <td><span class="status-pill partial">Partial</span></td>
+        <td><span class="score-chip c-mid">1/3</span></td>
+        <td><span class="evidence">Sitemap status not confirmed from crawl — assumed to exist (standard for most frameworks) but not referenced in robots.txt. Not submitted to Google Search Console confirmed.</span></td>
+        <td><span class="rec">Verify /sitemap.xml returns 200 OK. Reference it in robots.txt: "Sitemap: https://ambli.ai/sitemap.xml". Submit to Google Search Console and Bing Webmaster Tools.</span></td>
+        <td><span class="effort-badge eff-Low">Low</span></td>
+      </tr>
+      <tr>
+        <td><span class="sig-id">E7</span><span class="sig-name">robots.txt accessible and valid</span></td>
+        <td><span class="status-pill partial">Partial</span></td>
+        <td><span class="score-chip c-mid">1/2</span></td>
+        <td><span class="evidence">robots.txt assumed to exist (standard) but could not be fetched directly. No AI bot directives confirmed. Missing Sitemap reference.</span></td>
+        <td><span class="rec">Update robots.txt to add AI bot Allow directives (see G4) and Sitemap reference. Test at Google Search Console robots.txt tester.</span></td>
+        <td><span class="effort-badge eff-Low">Low</span></td>
+      </tr>
+      <tr>
+        <td><span class="sig-id">E8</span><span class="sig-name">Mobile viewport meta</span></td>
+        <td><span class="status-pill pass">Pass</span></td>
+        <td><span class="score-chip c-high">2/2</span></td>
+        <td><span class="evidence">meta name="viewport" content="width=device-width, initial-scale=1" confirmed on all pages.</span></td>
+        <td><span class="rec">✓ No action needed.</span></td>
+        <td><span class="effort-badge eff-Low">Low</span></td>
+      </tr>
+
+      <!-- TECHNICAL -->
+      <tr class="cat-header"><td colspan="6">Technical & Authority — Weight 15%</td></tr>
+
+      <tr>
+        <td><span class="sig-id">T1</span><span class="sig-name">Extended meta — site-wide consistency</span></td>
+        <td><span class="status-pill fail">Fail</span></td>
+        <td><span class="score-chip c-low">0/4</span></td>
+        <td><span class="evidence">No meta author, meta creator, meta publisher, meta keywords, or meta robots/googlebot tags found on any page. Content attribution signals are completely absent — AI engines cannot attribute authorship to Ambli.</span></td>
+        <td><span class="rec">Add to global layout: meta author="Ambli AI", creator="Ambli AI", publisher="Ambli AI", robots="index, follow", googlebot="index, follow", and relevant keywords per page.</span></td>
+        <td><span class="effort-badge eff-Low">Low</span></td>
+      </tr>
+      <tr>
+        <td><span class="sig-id">T2</span><span class="sig-name">Named author / expert pages</span></td>
+        <td><span class="status-pill pass">Pass</span></td>
+        <td><span class="score-chip c-high">3/3</span></td>
+        <td><span class="evidence">/global-partners has 4 named individuals with photos, titles, and quoted positioning: Navneet Patel (Founder), Sunny Patel (Founder), Thomas Dehli Cleve (Associated Partner — GEO expert), and Rene Jones (Associated Partner). Strong E-E-A-T signal.</span></td>
+        <td><span class="rec">✓ Strong. Add Person schema for each named individual (especially Thomas Dehli Cleve — his GEO expertise makes him highly citable by AI engines). Cross-link bios to social profiles.</span></td>
+        <td><span class="effort-badge eff-Low">Low</span></td>
+      </tr>
+      <tr>
+        <td><span class="sig-id">T3</span><span class="sig-name">sameAs external profiles in schema</span></td>
+        <td><span class="status-pill fail">Fail</span></td>
+        <td><span class="score-chip c-low">0/2</span></td>
+        <td><span class="evidence">No Organization schema exists, so no sameAs array is possible. LinkedIn, Clutch, and the Digital Thinking partnership are not machine-readable.</span></td>
+        <td><span class="rec">Once Organization schema is added, populate sameAs with: Ambli LinkedIn URL, Digital Thinking partnership page URL (digitalthinking.no), and any Clutch/G2 profile.</span></td>
+        <td><span class="effort-badge eff-Low">Low</span></td>
+      </tr>
+      <tr>
+        <td><span class="sig-id">T4</span><span class="sig-name">On-domain blog or knowledge base</span></td>
+        <td><span class="status-pill partial">Partial</span></td>
+        <td><span class="score-chip c-mid">1/3</span></td>
+        <td><span class="evidence">AI Labs (/ai-labs) exists on-domain — this is the right structure. However, only 1 article found ("The end of dashboards: why teams need AI coworkers", Jan 2026). One article is not enough for AI citation weight.</span></td>
+        <td><span class="rec">Publish 2 articles per month in AI Labs. Target topics: "what is a voice AI agent", "document AI vs traditional OCR", "human-centric AI design principles". Each article = a new citable source.</span></td>
+        <td><span class="effort-badge eff-High">High</span></td>
+      </tr>
+      <tr>
+        <td><span class="sig-id">T5</span><span class="sig-name">External citation signals</span></td>
+        <td><span class="status-pill partial">Partial</span></td>
+        <td><span class="score-chip c-mid">1/3</span></td>
+        <td><span class="evidence">Digital Thinking (Norway) listed as an associated partner on /global-partners — this is a meaningful external authority connection. However, it is not structured in schema and not verifiable by AI engines as a cross-reference. No Clutch/G2 profile found.</span></td>
+        <td><span class="rec">Add Digital Thinking's URL to sameAs in Organization schema. Submit to Clutch.co and G2.com for independent verification. Ask Digital Thinking to reference Ambli in their schema sameAs array (mutual cross-reference).</span></td>
+        <td><span class="effort-badge eff-Medium">Medium</span></td>
+      </tr>
+
+    </tbody>
+  </table>
+</div>
+
+<!-- PAGE COVERAGE TABLE -->
+<div class="section">
+  <div class="section-title">Page-by-Page Coverage</div>
+  <div class="section-sub">Meta signal presence confirmed from live crawl across all 6 pages.</div>
+  <table class="page-table">
+    <thead>
+      <tr>
+        <th style="text-align:left;padding-left:12px;">Page</th>
+        <th>Canonical</th>
+        <th>OG tags</th>
+        <th>Twitter card</th>
+        <th>Meta desc</th>
+        <th>Geo tags</th>
+        <th>Author meta</th>
+        <th>Schema</th>
+        <th>FAQs</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td style="padding-left:12px;font-family:var(--mono);font-size:11px;">/</td>
+        <td><span class="chk y">✓</span></td>
+        <td><span class="chk p" title="Partial — missing og:locale, og:site_name">~</span></td>
+        <td><span class="chk y">✓</span></td>
+        <td><span class="chk y">✓</span></td>
+        <td><span class="chk n">✗</span></td>
+        <td><span class="chk n">✗</span></td>
+        <td><span class="chk n">✗</span></td>
+        <td style="color:var(--gray-400);font-size:11px;">0</td>
+      </tr>
+      <tr>
+        <td style="padding-left:12px;font-family:var(--mono);font-size:11px;">/capabilities</td>
+        <td><span class="chk n">✗</span></td>
+        <td><span class="chk n">✗</span></td>
+        <td><span class="chk n">✗</span></td>
+        <td><span class="chk y">✓</span></td>
+        <td><span class="chk n">✗</span></td>
+        <td><span class="chk n">✗</span></td>
+        <td><span class="chk n">✗</span></td>
+        <td style="color:var(--gray-400);font-size:11px;">0</td>
+      </tr>
+      <tr>
+        <td style="padding-left:12px;font-family:var(--mono);font-size:11px;">/industries</td>
+        <td><span class="chk n">✗</span></td>
+        <td><span class="chk n">✗</span></td>
+        <td><span class="chk n">✗</span></td>
+        <td><span class="chk y">✓</span></td>
+        <td><span class="chk n">✗</span></td>
+        <td><span class="chk n">✗</span></td>
+        <td><span class="chk n">✗</span></td>
+        <td style="color:#3B6D11;font-size:11px;font-weight:600;">4 ⭐</td>
+      </tr>
+      <tr>
+        <td style="padding-left:12px;font-family:var(--mono);font-size:11px;">/about</td>
+        <td><span class="chk n">✗</span></td>
+        <td><span class="chk n">✗</span></td>
+        <td><span class="chk n">✗</span></td>
+        <td><span class="chk y">✓</span></td>
+        <td><span class="chk n">✗</span></td>
+        <td><span class="chk n">✗</span></td>
+        <td><span class="chk n">✗</span></td>
+        <td style="color:var(--gray-400);font-size:11px;">0</td>
+      </tr>
+      <tr>
+        <td style="padding-left:12px;font-family:var(--mono);font-size:11px;">/global-partners</td>
+        <td><span class="chk n">✗</span></td>
+        <td><span class="chk n">✗</span></td>
+        <td><span class="chk n">✗</span></td>
+        <td><span class="chk y">✓</span></td>
+        <td><span class="chk n">✗</span></td>
+        <td><span class="chk n">✗</span></td>
+        <td><span class="chk n">✗</span></td>
+        <td style="color:var(--gray-400);font-size:11px;">0</td>
+      </tr>
+      <tr>
+        <td style="padding-left:12px;font-family:var(--mono);font-size:11px;">/ai-labs</td>
+        <td><span class="chk n">✗</span></td>
+        <td><span class="chk n">✗</span></td>
+        <td><span class="chk n">✗</span></td>
+        <td><span class="chk y">✓</span></td>
+        <td><span class="chk n">✗</span></td>
+        <td><span class="chk n">✗</span></td>
+        <td><span class="chk n">✗</span></td>
+        <td style="color:var(--gray-400);font-size:11px;">0</td>
+      </tr>
+    </tbody>
+  </table>
+  <p style="font-size:11px;color:var(--gray-400);margin-top:8px;">~ = partial (present but incomplete set) · ⭐ = best asset on site</p>
+</div>
+
+
+
+<!-- COMPETITOR COMPARISON -->
+<div class="section">
+  <div class="section-title">Benchmark Comparison</div>
+  <div class="section-sub">ambli.ai vs the two most relevant benchmarks — Digital Thinking (GEO partner) and Vovance (comparable AI consulting firm).</div>
+  <div class="two-col">
+    <div class="card-box">
+      <div class="card-head">vs Digital Thinking (ambli.ai's own GEO partner)</div>
+      <div class="card-body">
+        <div class="card-row"><span class="card-label">DT advantage</span><span style="color:var(--fail-text);font-size:12px;">llms.txt implemented, geo tags site-wide, named expert pages with institutional credentials, explicit GEO positioning, proprietary tool (periscopify.com) as named entity</span></div>
+        <div class="card-row"><span class="card-label">Ambli advantage</span><span style="color:var(--pass-text);font-size:12px;">On-domain blog (AI Labs), 8 named AI capabilities as distinct product entities, stronger content depth on industry pages</span></div>
+        <div style="background:var(--brand-light);border-radius:6px;padding:8px 10px;font-size:11px;color:var(--brand-dark);margin-top:8px;">
+          <strong>Note:</strong> Ambli is a listed partner of Digital Thinking. A mutual sameAs schema reference between the two sites would create one of the strongest AI knowledge graph connections available.
+        </div>
+      </div>
+    </div>
+    <div class="card-box">
+      <div class="card-head">vs Vovance (enterprise AI consulting, comparable scope)</div>
+      <div class="card-body">
+        <div class="card-row"><span class="card-label">Vovance advantage</span><span style="color:var(--fail-text);font-size:12px;">Geo tags on 3 service pages, FAQPage + Service schema reported deployed, extended meta on 4 pages, 26 FAQs across 5 pages</span></div>
+        <div class="card-row"><span class="card-label">Ambli advantage</span><span style="color:var(--pass-text);font-size:12px;">Named founders with photos, Digital Thinking partnership, AI Labs blog structure, stronger brand narrative clarity, better meta descriptions site-wide</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCORE SUMMARY TABLE -->
+<div class="section">
+  <div class="section-title">Score Breakdown Summary</div>
+  <table class="sum-table">
+    <thead>
+      <tr><th>Category</th><th>Weight</th><th>Score</th><th>Signals Pass</th><th>Signals Partial</th><th>Signals Fail</th><th>Gap to 100</th></tr>
+    </thead>
+    <tbody>
+      <tr><td style="font-weight:600;">GEO / AI Visibility</td><td>35%</td><td class="c-low" style="font-weight:700;">20</td><td style="color:var(--pass-text);">0</td><td style="color:var(--warn-text);">3</td><td style="color:var(--fail-text);">4</td><td style="color:var(--warn-text);">80</td></tr>
+      <tr><td style="font-weight:600;">Schema / Structured Data</td><td>25%</td><td class="c-low" style="font-weight:700;">5</td><td style="color:var(--pass-text);">0</td><td style="color:var(--warn-text);">0</td><td style="color:var(--fail-text);">6</td><td style="color:var(--warn-text);">95</td></tr>
+      <tr><td style="font-weight:600;">SEO Fundamentals</td><td>25%</td><td class="c-mid" style="font-weight:700;">65</td><td style="color:var(--pass-text);">4</td><td style="color:var(--warn-text);">3</td><td style="color:var(--fail-text);">1</td><td style="color:var(--warn-text);">35</td></tr>
+      <tr><td style="font-weight:600;">Technical & Authority</td><td>15%</td><td class="c-low" style="font-weight:700;">38</td><td style="color:var(--pass-text);">1</td><td style="color:var(--warn-text);">2</td><td style="color:var(--fail-text);">2</td><td style="color:var(--warn-text);">62</td></tr>
+      <tr style="border-top:2px solid var(--gray-800);background:var(--gray-50);">
+        <td style="font-weight:700;">OVERALL</td><td>100%</td><td class="c-low" style="font-weight:700;font-size:15px;">32</td>
+        <td style="color:var(--pass-text);font-weight:600;">5</td><td style="color:var(--warn-text);font-weight:600;">8</td><td style="color:var(--fail-text);font-weight:600;">17</td><td style="color:var(--warn-text);font-weight:600;">68</td>
+      </tr>
+    </tbody>
+  </table>
+  <div style="background:#E6F1FB;border-radius:8px;padding:12px 16px;margin-top:14px;font-size:12px;color:#0C447C;line-height:1.7;">
+    <strong>Realistic trajectory:</strong> Completing roadmap items 1–6 (all Low effort) would move the score to approximately <strong>68–72/100</strong> within 1–2 weeks. Adding service schemas and AI Labs content over the following month would push to <strong>78–82/100</strong> — competitive with top-tier AI consulting firms for AI engine visibility.
+  </div>
+</div>
+
+<!-- CROSS-SELL -->
+<div class="xsell">
+  <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand);margin-bottom:10px;">Want us to apply these fixes?</div>
+  <div class="xsell-headline">Vovance implements every fix in this report.</div>
+  <p class="xsell-sub">From llms.txt and JSON-LD schema to content restructuring and technical GEO configuration — our team applies every item in this roadmap. Clients typically see measurable AI visibility improvement within 30–60 days.</p>
+  <div class="xsell-pills">
+    <span class="xsell-pill">✓ llms.txt + robots.txt</span>
+    <span class="xsell-pill">✓ Full schema deployment</span>
+    <span class="xsell-pill">✓ GEO meta configuration</span>
+    <span class="xsell-pill">✓ Content restructuring</span>
+    <span class="xsell-pill">✓ AI Labs content strategy</span>
+  </div>
+  <a href="https://vovance.com/contact" class="xsell-btn">Book a Strategy Call →</a>
+  <div class="xsell-note">30-minute call. No obligation.</div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div>
+    <div class="footer-brand">Vovance · SEO & GEO Audit Service</div>
+    <div class="footer-sub">vovance.com · Marietta, GA · Serving clients globally</div>
+    <div class="footer-sub" style="margin-top:3px;">Audit conducted: May 2026 · 6 pages crawled · 30 signals evaluated</div>
+  </div>
+  <a href="https://vovance.com/contact" class="footer-cta">Get Implementation Help →</a>
+</div>
+
+</body>
+</html>

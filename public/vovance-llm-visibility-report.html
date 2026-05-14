@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vovance — LLM Visibility Audit Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink:        #0B1F12;
+    --forest:     #112918;
+    --emerald:    #1A3D24;
+    --mid:        #2A5C38;
+    --leaf:       #3A7D50;
+    --sage:       #5BA374;
+    --mint:       #8FBF9F;
+    --pale:       #D4EBD9;
+    --cream:      #F5F9F6;
+    --white:      #FFFFFF;
+    --gold:       #C9A84C;
+    --gold-light: #E8CC82;
+    --red:        #C0392B;
+    --red-light:  #F9ECEB;
+    --orange:     #D35400;
+    --orange-light:#FEF3E8;
+    --gray:       #6B7C6E;
+    --light-gray: #E8EDE9;
+    --rule:       #D0DDD2;
+  }
+
+  html { font-size: 16px; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    line-height: 1.6;
+  }
+
+  /* ── COVER PAGE ── */
+  .cover {
+    min-height: 100vh;
+    background: var(--forest);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    page-break-after: always;
+  }
+  .cover::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 70% 50% at 85% 20%, rgba(58,125,80,.18) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 60% at 10% 80%, rgba(26,61,36,.5) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .cover-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(90,163,116,.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(90,163,116,.06) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  .cover-top-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 48px;
+    border-bottom: 1px solid rgba(143,191,159,.18);
+  }
+  .cover-logo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .logo-diamond {
+    width: 36px; height: 36px;
+    background: var(--gold);
+    transform: rotate(45deg);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .logo-diamond-inner {
+    width: 16px; height: 16px;
+    background: var(--forest);
+    transform: rotate(0deg);
+  }
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.35rem;
+    letter-spacing: .18em;
+    color: var(--white);
+  }
+  .logo-sub {
+    font-size: .6rem;
+    letter-spacing: .22em;
+    color: var(--mint);
+    text-transform: uppercase;
+    font-weight: 500;
+    margin-top: 2px;
+  }
+  .cover-date-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: .7rem;
+    color: var(--mint);
+    letter-spacing: .08em;
+    text-align: right;
+  }
+
+  .cover-body {
+    flex: 1;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 64px 48px 0;
+  }
+  .cover-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(143,191,159,.1);
+    border: 1px solid rgba(143,191,159,.3);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: .7rem;
+    letter-spacing: .16em;
+    color: var(--mint);
+    text-transform: uppercase;
+    font-weight: 600;
+    width: fit-content;
+    margin-bottom: 32px;
+  }
+  .cover-tag::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--sage);
+  }
+  .cover-headline {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(3rem, 7vw, 5.5rem);
+    line-height: 1.0;
+    color: var(--white);
+    letter-spacing: -.01em;
+    margin-bottom: 12px;
+  }
+  .cover-headline span { color: var(--gold); }
+  .cover-subhead {
+    font-size: 1.1rem;
+    color: var(--mint);
+    font-weight: 300;
+    letter-spacing: .04em;
+    margin-bottom: 48px;
+    max-width: 560px;
+  }
+
+  .cover-prepared {
+    display: flex;
+    gap: 48px;
+    margin-bottom: 56px;
+  }
+  .cover-prepared-item label {
+    display: block;
+    font-size: .65rem;
+    text-transform: uppercase;
+    letter-spacing: .18em;
+    color: var(--sage);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .cover-prepared-item span {
+    font-size: .9rem;
+    color: var(--white);
+    font-weight: 400;
+  }
+  .cover-prepared-item a {
+    color: var(--gold-light);
+    text-decoration: none;
+    font-size: .9rem;
+  }
+
+  .cover-score-band {
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(143,191,159,.15);
+    border-radius: 16px;
+    padding: 36px 40px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 40px;
+    align-items: center;
+    margin-bottom: 0;
+  }
+  .main-score-circle {
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    border: 4px solid var(--gold);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: rgba(201,168,76,.06);
+  }
+  .score-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 3rem;
+    font-weight: 800;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .score-denom {
+    font-size: .9rem;
+    color: var(--sage);
+    font-weight: 500;
+  }
+  .score-label {
+    font-size: .65rem;
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    color: var(--mint);
+    margin-top: 6px;
+    font-weight: 600;
+    text-align: center;
+  }
+  .cover-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .cover-metric {
+    padding: 16px 20px;
+    background: rgba(255,255,255,.04);
+    border-radius: 10px;
+    border: 1px solid rgba(143,191,159,.12);
+  }
+  .cover-metric .metric-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1.1;
+  }
+  .cover-metric .metric-key {
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: var(--sage);
+    font-weight: 500;
+    margin-top: 4px;
+  }
+  .cover-score-sub {
+    font-size: .78rem;
+    color: var(--red);
+    background: rgba(192,57,43,.12);
+    border: 1px solid rgba(192,57,43,.25);
+    border-radius: 6px;
+    padding: 6px 12px;
+    margin-top: 12px;
+    font-weight: 500;
+    width: fit-content;
+  }
+
+  .cover-footer {
+    position: relative;
+    padding: 20px 48px;
+    border-top: 1px solid rgba(143,191,159,.12);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: auto;
+  }
+  .cover-footer span {
+    font-size: .68rem;
+    color: var(--sage);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  .report-id {
+    font-family: 'DM Mono', monospace;
+    font-size: .68rem;
+    color: rgba(143,191,159,.5);
+  }
+
+  /* ── PAGE SHELL ── */
+  .page {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 64px 48px;
+  }
+
+  /* ── PART HEADERS ── */
+  .part-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 40px;
+    padding-bottom: 24px;
+    border-bottom: 2px solid var(--rule);
+  }
+  .part-num {
+    font-family: 'DM Mono', monospace;
+    font-size: .65rem;
+    font-weight: 500;
+    letter-spacing: .2em;
+    color: var(--sage);
+    text-transform: uppercase;
+    background: var(--pale);
+    border-radius: 6px;
+    padding: 5px 10px;
+    white-space: nowrap;
+    margin-top: 6px;
+  }
+  .part-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--emerald);
+    line-height: 1.2;
+  }
+
+  /* ── SECTION DIVIDER ── */
+  .section-break {
+    border: none;
+    border-top: 1px solid var(--rule);
+    margin: 48px 0;
+  }
+
+  /* ── METRIC TABLE ── */
+  .metric-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .9rem;
+    margin-bottom: 32px;
+  }
+  .metric-table thead tr {
+    background: var(--emerald);
+    color: var(--white);
+  }
+  .metric-table thead th {
+    padding: 12px 16px;
+    text-align: left;
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    font-weight: 600;
+    font-family: 'Syne', sans-serif;
+  }
+  .metric-table tbody tr:nth-child(even) { background: var(--cream); }
+  .metric-table tbody tr:nth-child(odd)  { background: var(--white); }
+  .metric-table tbody td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  .metric-table tbody td:first-child { font-weight: 600; color: var(--emerald); }
+  .metric-table .val-cell { font-family: 'Syne', sans-serif; font-weight: 700; color: var(--mid); }
+  .metric-table .note-cell { font-size: .83rem; color: var(--gray); }
+
+  /* ── NARRATIVE BLOCK ── */
+  .narrative {
+    background: var(--white);
+    border-left: 4px solid var(--leaf);
+    border-radius: 0 10px 10px 0;
+    padding: 24px 28px;
+    margin-bottom: 32px;
+    font-size: .93rem;
+    color: var(--ink);
+    line-height: 1.75;
+  }
+  .narrative-label {
+    font-size: .65rem;
+    text-transform: uppercase;
+    letter-spacing: .18em;
+    color: var(--sage);
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  /* ── ENTITY SUB-SCORE CARDS ── */
+  .entity-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    margin-bottom: 32px;
+  }
+  .entity-card {
+    background: var(--white);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .entity-card-head {
+    background: var(--emerald);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .entity-card-head .label {
+    font-family: 'Syne', sans-serif;
+    font-size: .82rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--mint);
+  }
+  .entity-card-head .score-badge {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--white);
+  }
+  .entity-card-head .score-badge span {
+    font-size: .8rem;
+    color: var(--sage);
+    font-weight: 400;
+  }
+  .entity-card-body {
+    padding: 20px;
+    font-size: .85rem;
+    line-height: 1.7;
+    color: #334739;
+  }
+  .entity-card-body .key-gap {
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: var(--cream);
+    border-radius: 8px;
+    border-left: 3px solid var(--gold);
+    font-size: .8rem;
+    color: var(--gray);
+  }
+  .entity-card-body .key-gap strong {
+    display: block;
+    font-size: .68rem;
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    color: var(--gold);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  /* ── ENGINE TABLE ── */
+  .engine-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .88rem;
+    margin-bottom: 32px;
+  }
+  .engine-table thead tr { background: var(--emerald); color: var(--white); }
+  .engine-table thead th {
+    padding: 11px 14px;
+    text-align: left;
+    font-size: .7rem;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    font-weight: 600;
+    font-family: 'Syne', sans-serif;
+  }
+  .engine-table tbody tr:nth-child(even) { background: var(--cream); }
+  .engine-table tbody tr:nth-child(odd)  { background: var(--white); }
+  .engine-table tbody td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: middle;
+  }
+  .engine-table tbody td:first-child { font-weight: 600; color: var(--emerald); }
+
+  .score-pill {
+    display: inline-block;
+    background: var(--pale);
+    color: var(--mid);
+    border-radius: 100px;
+    padding: 3px 10px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: .85rem;
+  }
+  .score-pill.low { background: #fdecea; color: var(--red); }
+  .score-pill.mid { background: #fef3e8; color: var(--orange); }
+  .score-pill.high { background: var(--pale); color: var(--mid); }
+
+  /* ── AI QUOTE CARDS ── */
+  .quote-cards { display: flex; flex-direction: column; gap: 28px; margin-bottom: 32px; }
+  .quote-card {
+    background: var(--white);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .quote-card-head {
+    background: var(--forest);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .engine-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+  }
+  .engine-name {
+    font-family: 'Syne', sans-serif;
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--white);
+  }
+  .engine-prompt {
+    margin-left: auto;
+    font-family: 'DM Mono', monospace;
+    font-size: .65rem;
+    color: var(--sage);
+    font-style: italic;
+  }
+  .quote-card-body { padding: 22px 24px; }
+  .quote-text {
+    font-size: .9rem;
+    line-height: 1.75;
+    color: var(--ink);
+    font-style: italic;
+    border-left: 3px solid var(--rule);
+    padding-left: 16px;
+    margin-bottom: 16px;
+  }
+  .quote-analysis {
+    background: var(--cream);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: .82rem;
+    line-height: 1.65;
+    color: var(--gray);
+  }
+  .quote-analysis strong {
+    display: block;
+    font-size: .65rem;
+    text-transform: uppercase;
+    letter-spacing: .16em;
+    color: var(--sage);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  /* ── SENTIMENT BAR ── */
+  .sentiment-bar {
+    display: flex;
+    height: 32px;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 10px;
+    font-size: .75rem;
+    font-weight: 600;
+  }
+  .sent-pos { background: var(--leaf); color: var(--white); display:flex; align-items:center; justify-content:center; }
+  .sent-neu { background: var(--mid); color: var(--white); display:flex; align-items:center; justify-content:center; }
+  .sent-abs { background: var(--light-gray); color: var(--gray); display:flex; align-items:center; justify-content:center; }
+  .sentiment-legend { display:flex; gap:20px; font-size:.75rem; color:var(--gray); margin-bottom:24px; }
+  .legend-dot { width:8px;height:8px;border-radius:50%; display:inline-block; margin-right:5px; vertical-align:middle; }
+
+  /* ── COMPETITOR TABLE ── */
+  .comp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .88rem;
+    margin-bottom: 28px;
+  }
+  .comp-table thead tr { background: var(--emerald); color: var(--white); }
+  .comp-table thead th {
+    padding: 12px 14px;
+    text-align: left;
+    font-size: .7rem;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    font-weight: 600;
+    font-family: 'Syne', sans-serif;
+  }
+  .comp-table thead th:not(:first-child) { text-align: center; }
+  .comp-table tbody td { padding: 11px 14px; border-bottom: 1px solid var(--rule); vertical-align:middle; }
+  .comp-table tbody td:not(:first-child) { text-align: center; }
+  .comp-table tbody tr:nth-child(even) { background: var(--cream); }
+  .comp-table tbody tr:nth-child(odd)  { background: var(--white); }
+  .comp-table .you-row { background: #fff8e6 !important; }
+  .comp-table .you-row td:first-child { font-weight: 700; color: var(--gold); }
+  .comp-pct { font-family: 'Syne', sans-serif; font-weight: 700; }
+  .trend-up { color: var(--leaf); font-size: .78rem; }
+
+  /* ── WIN / WHITESPACE BLOCKS ── */
+  .insight-block {
+    background: var(--white);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .insight-block-head {
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .insight-block-head.critical { background: var(--red-light); border-bottom: 1px solid #f5c6c2; }
+  .insight-block-head.high     { background: var(--orange-light); border-bottom: 1px solid #f9d5b0; }
+  .insight-block-head.white    { background: var(--pale); border-bottom: 1px solid var(--rule); }
+  .insight-badge {
+    font-family: 'Syne', sans-serif;
+    font-size: .62rem;
+    font-weight: 800;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .insight-badge.critical { background: var(--red); color: var(--white); }
+  .insight-badge.high     { background: var(--orange); color: var(--white); }
+  .insight-badge.white    { background: var(--mid); color: var(--white); }
+  .insight-block-head .insight-title {
+    font-family: 'Syne', sans-serif;
+    font-size: .95rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .insight-block-body {
+    padding: 20px 22px;
+    font-size: .88rem;
+    line-height: 1.75;
+    color: #334739;
+  }
+  .insight-winner-line {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: .8rem;
+    margin-bottom: 8px;
+  }
+  .winner-label {
+    font-size: .64rem;
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--sage);
+    padding-top: 2px;
+  }
+  .winner-val { color: var(--mid); font-weight: 500; }
+  .you-val { color: var(--red); font-weight: 600; }
+
+  /* ── TECH HEALTH TABLE ── */
+  .tech-table { width:100%; border-collapse:collapse; font-size:.86rem; margin-bottom:28px; }
+  .tech-table thead tr { background: var(--emerald); color:var(--white); }
+  .tech-table thead th {
+    padding: 11px 14px;
+    text-align: left;
+    font-size:.68rem;
+    text-transform:uppercase;
+    letter-spacing:.12em;
+    font-weight:600;
+    font-family:'Syne',sans-serif;
+  }
+  .tech-table tbody tr:nth-child(even) { background: var(--cream); }
+  .tech-table tbody tr:nth-child(odd)  { background: var(--white); }
+  .tech-table tbody td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--rule);
+    vertical-align:top;
+    line-height:1.65;
+  }
+  .tech-table tbody td:first-child { font-weight:600; color:var(--emerald); width:22%; }
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: .7rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 100px;
+    white-space: nowrap;
+  }
+  .status-badge.pass    { background:#e6f4ec; color:#1a6636; }
+  .status-badge.fail    { background:#fdecea; color:var(--red); }
+  .status-badge.warn    { background:#fef3e8; color:var(--orange); }
+  .status-badge.missing { background:#fdecea; color:var(--red); }
+
+  /* ── GAP TABLE ── */
+  .gap-table { width:100%; border-collapse:collapse; font-size:.86rem; margin-bottom:28px; }
+  .gap-table thead tr { background:var(--emerald); color:var(--white); }
+  .gap-table thead th {
+    padding:11px 14px;
+    text-align:left;
+    font-size:.68rem;
+    text-transform:uppercase;
+    letter-spacing:.12em;
+    font-weight:600;
+    font-family:'Syne',sans-serif;
+  }
+  .gap-table tbody tr:nth-child(even) { background:var(--cream); }
+  .gap-table tbody tr:nth-child(odd)  { background:var(--white); }
+  .gap-table tbody td { padding:12px 14px; border-bottom:1px solid var(--rule); vertical-align:top; line-height:1.6; }
+  .gap-table tbody td:first-child { font-weight:600; color:var(--emerald); }
+  .gap-pill {
+    display:inline-block;
+    font-size:.68rem;
+    font-weight:700;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    padding:3px 9px;
+    border-radius:100px;
+  }
+  .gap-pill.gap   { background:#fdecea; color:var(--red); }
+  .gap-pill.ws    { background:var(--pale); color:var(--mid); }
+  .gap-owners { font-size:.78rem; color:var(--gray); }
+
+  /* ── CITATION TABLE ── */
+  .cite-table { width:100%; border-collapse:collapse; font-size:.86rem; margin-bottom:28px; }
+  .cite-table thead tr { background:var(--emerald); color:var(--white); }
+  .cite-table thead th {
+    padding:11px 14px;
+    text-align:left;
+    font-size:.68rem;
+    text-transform:uppercase;
+    letter-spacing:.12em;
+    font-weight:600;
+    font-family:'Syne',sans-serif;
+  }
+  .cite-table thead th:not(:first-child):not(:nth-child(2)) { text-align:center; }
+  .cite-table tbody tr:nth-child(even) { background:var(--cream); }
+  .cite-table tbody tr:nth-child(odd)  { background:var(--white); }
+  .cite-table tbody td { padding:12px 14px; border-bottom:1px solid var(--rule); vertical-align:top; }
+  .cite-table tbody td:first-child { font-weight:700; color:var(--forest); font-size:.82rem; }
+  .cite-count {
+    display:inline-block;
+    width:36px;height:36px;
+    border-radius:50%;
+    background:var(--emerald);
+    color:var(--white);
+    text-align:center;
+    line-height:36px;
+    font-family:'Syne',sans-serif;
+    font-weight:700;
+    font-size:.85rem;
+  }
+
+  /* ── TRAJECTORY ── */
+  .traj-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-bottom:32px; }
+  .traj-card {
+    background:var(--white);
+    border:1px solid var(--rule);
+    border-radius:12px;
+    padding:24px 22px;
+    text-align:center;
+    position:relative;
+  }
+  .traj-card.current { border-color:var(--rule); }
+  .traj-card.proj30  { border-color:var(--sage); }
+  .traj-card.proj90  { border-color:var(--leaf); }
+  .traj-period {
+    font-family:'DM Mono',monospace;
+    font-size:.65rem;
+    text-transform:uppercase;
+    letter-spacing:.18em;
+    color:var(--gray);
+    margin-bottom:12px;
+  }
+  .traj-score {
+    font-family:'Syne',sans-serif;
+    font-size:2.8rem;
+    font-weight:800;
+    line-height:1;
+    margin-bottom:6px;
+  }
+  .traj-card.current .traj-score { color:var(--red); }
+  .traj-card.proj30  .traj-score { color:var(--orange); }
+  .traj-card.proj90  .traj-score { color:var(--leaf); }
+  .traj-label { font-size:.75rem; color:var(--gray); }
+
+  /* ── NEXT STEPS CTA ── */
+  .cta-band {
+    background: var(--forest);
+    border-radius: 16px;
+    padding: 48px 44px;
+    display: flex;
+    gap: 40px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-band::before {
+    content:'';
+    position:absolute;
+    inset:0;
+    background: radial-gradient(ellipse 50% 70% at 85% 50%, rgba(58,125,80,.18) 0%, transparent 60%);
+    pointer-events:none;
+  }
+  .cta-text { position:relative; }
+  .cta-text h3 {
+    font-family:'Syne',sans-serif;
+    font-size:1.5rem;
+    font-weight:700;
+    color:var(--white);
+    margin-bottom:10px;
+  }
+  .cta-text p { font-size:.9rem; color:var(--mint); line-height:1.65; max-width:480px; }
+  .cta-contact { position:relative; text-align:right; flex-shrink:0; }
+  .cta-contact a {
+    display:block;
+    font-family:'Syne',sans-serif;
+    font-weight:700;
+    font-size:.95rem;
+    color:var(--gold);
+    text-decoration:none;
+    margin-bottom:4px;
+  }
+  .cta-contact span { font-size:.82rem; color:var(--sage); }
+  .cta-btn {
+    display:inline-block;
+    margin-top:16px;
+    background:var(--gold);
+    color:var(--forest);
+    font-family:'Syne',sans-serif;
+    font-weight:800;
+    font-size:.8rem;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    padding:12px 24px;
+    border-radius:8px;
+    text-decoration:none;
+  }
+
+  /* ── CONFIDENTIAL FOOTER ── */
+  .page-footer {
+    text-align:center;
+    padding:24px 48px;
+    border-top:1px solid var(--rule);
+    font-size:.68rem;
+    color:var(--gray);
+    letter-spacing:.08em;
+    text-transform:uppercase;
+  }
+
+  /* ── INTERPRETATION BLOCK ── */
+  .interp-block {
+    background: var(--emerald);
+    color: var(--white);
+    border-radius: 12px;
+    padding: 28px 32px;
+    font-size: .9rem;
+    line-height: 1.75;
+    margin-bottom: 32px;
+  }
+  .interp-block .interp-label {
+    font-family:'Syne',sans-serif;
+    font-size:.65rem;
+    text-transform:uppercase;
+    letter-spacing:.2em;
+    color:var(--mint);
+    font-weight:700;
+    margin-bottom:12px;
+  }
+
+  /* ── PRIORITY BOX ── */
+  .priority-box {
+    background:var(--pale);
+    border:1px solid var(--mint);
+    border-radius:12px;
+    padding:22px 24px;
+    margin-top:24px;
+  }
+  .priority-box-label {
+    font-family:'Syne',sans-serif;
+    font-size:.65rem;
+    text-transform:uppercase;
+    letter-spacing:.18em;
+    color:var(--mid);
+    font-weight:700;
+    margin-bottom:10px;
+  }
+  .priority-box p { font-size:.88rem; line-height:1.75; color:#2a4a33; }
+
+  /* ── CLUTCH CTA ── */
+  .authority-cta {
+    background: var(--white);
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    padding: 22px 24px;
+    font-size:.88rem;
+    line-height:1.75;
+    color:#334739;
+    margin-top:20px;
+  }
+  .authority-cta strong { color:var(--gold); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 700px) {
+    .page { padding: 40px 20px; }
+    .cover-top-bar { padding: 20px 24px; }
+    .cover-body { padding: 40px 24px 0; }
+    .cover-score-band { grid-template-columns: 1fr; gap:20px; }
+    .cover-metrics { grid-template-columns: 1fr 1fr; }
+    .entity-grid { grid-template-columns: 1fr; }
+    .traj-grid { grid-template-columns: 1fr; }
+    .cta-band { flex-direction:column; }
+    .cta-contact { text-align:left; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ COVER PAGE ═══════════════════ -->
+<div class="cover">
+  <div class="cover-grid"></div>
+
+  <div class="cover-top-bar">
+    <div class="cover-logo">
+      <div class="logo-diamond"><div class="logo-diamond-inner"></div></div>
+      <div>
+        <div class="logo-text">VOVANCE</div>
+        <div class="logo-sub">The Emerald Kingdom of Technology</div>
+      </div>
+    </div>
+    <div class="cover-date-tag">
+      REPORT DATE<br>13 May 2026<br>VOV-2026-0513-LLM1
+    </div>
+  </div>
+
+  <div class="cover-body">
+    <div class="cover-tag">AI Visibility Report</div>
+    <div class="cover-headline">LLM<br>Visibility<br><span>Audit</span></div>
+    <div class="cover-subhead">How AI search engines see your brand — and what to do about it</div>
+
+    <div class="cover-prepared">
+      <div class="cover-prepared-item">
+        <label>Prepared For</label>
+        <span>Vovance<br><a href="https://vovance.com">https://vovance.com</a></span>
+      </div>
+      <div class="cover-prepared-item">
+        <label>Report Date</label>
+        <span>13 May 2026</span>
+      </div>
+      <div class="cover-prepared-item">
+        <label>Report ID</label>
+        <span style="font-family:'DM Mono',monospace;font-size:.82rem;">VOV-2026-0513-LLM1</span>
+      </div>
+    </div>
+
+    <div class="cover-score-band">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+        <div class="main-score-circle">
+          <div class="score-num">17</div>
+          <div class="score-denom">/ 100</div>
+          <div class="score-label">Overall Score</div>
+        </div>
+        <div class="cover-score-sub">Very Low — Not Visible to AI Engines</div>
+      </div>
+      <div class="cover-metrics">
+        <div class="cover-metric">
+          <div class="metric-val">4 of 4</div>
+          <div class="metric-key">Competitors Ahead</div>
+        </div>
+        <div class="cover-metric">
+          <div class="metric-val">4</div>
+          <div class="metric-key">Critical Issues Found</div>
+        </div>
+        <div class="cover-metric">
+          <div class="metric-val">9</div>
+          <div class="metric-key">Content Gaps vs Leaders</div>
+        </div>
+        <div class="cover-metric" style="grid-column:1/-1;background:rgba(58,125,80,.08);border-color:rgba(90,163,116,.25);">
+          <div style="font-size:.72rem;text-transform:uppercase;letter-spacing:.14em;color:var(--sage);font-weight:600;margin-bottom:4px;">AI Engines Analysed</div>
+          <div style="display:flex;gap:12px;margin-top:6px;">
+            <span style="font-family:'Syne',sans-serif;font-weight:700;color:var(--white);font-size:.9rem;">ChatGPT</span>
+            <span style="color:var(--sage);">·</span>
+            <span style="font-family:'Syne',sans-serif;font-weight:700;color:var(--white);font-size:.9rem;">Gemini</span>
+            <span style="color:var(--sage);">·</span>
+            <span style="font-family:'Syne',sans-serif;font-weight:700;color:var(--white);font-size:.9rem;">Claude</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cover-footer">
+    <span>CONFIDENTIAL — PREPARED BY VOVANCE</span>
+    <span>vovance.com</span>
+    <span class="report-id">VOV-2026-0513-LLM1</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════ PART 01 ═══════════════════ -->
+<div class="page">
+  <div class="part-header">
+    <div class="part-num">PART 01</div>
+    <div class="part-title">Executive Summary</div>
+  </div>
+
+  <table class="metric-table">
+    <thead>
+      <tr><th>Metric</th><th>Value</th><th>Note</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Overall AI Visibility</td>
+        <td class="val-cell">17/100</td>
+        <td class="note-cell">Significantly below category average (39)</td>
+      </tr>
+      <tr>
+        <td>Competitors Ahead</td>
+        <td class="val-cell">4 of 4</td>
+        <td class="note-cell">Last in all three AI engines vs benchmark set</td>
+      </tr>
+      <tr>
+        <td>Critical Issues Found</td>
+        <td class="val-cell">4</td>
+        <td class="note-cell">Blocking consistent AI recognition</td>
+      </tr>
+      <tr>
+        <td>Content Gaps vs Leaders</td>
+        <td class="val-cell">9</td>
+        <td class="note-cell">Topics competitors own; 2 whitespace opportunities</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="narrative">
+    <div class="narrative-label">Narrative</div>
+    Vovance has built a technically strong website with exceptional meta infrastructure — geo tags, canonical tags, and Open Graph coverage that most AI consulting peers lack — but AI search engines are largely unaware the company exists. When buyers ask ChatGPT, Gemini, or Claude about enterprise AI consulting firms in Atlanta or Georgia, Vovance does not appear; RTS Labs, SOLTECH, HatchWorks AI, and Slalom dominate these responses because they hold Clutch profiles, blog content, and directory presence that AI engines actively cite. The gap is not about service quality — Vovance offers a genuinely distinctive GEO service that no competitor currently owns in AI responses — it is about the near-total absence of structured entity signals, external authority citations, and AI-readable content architecture.
+  </div>
+
+  <div style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;color:var(--emerald);margin-bottom:20px;letter-spacing:.02em;">Entity Sub-Scores</div>
+
+  <div class="entity-grid">
+    <div class="entity-card">
+      <div class="entity-card-head">
+        <div class="label">Entity Strength</div>
+        <div class="score-badge">10 <span>/ 100</span></div>
+      </div>
+      <div class="entity-card-body">
+        Vovance has no Schema.org Organisation, Product, or SoftwareApplication markup on any of its pages, and no Wikipedia or Wikidata entry exists for the brand — meaning AI engines have no structured entity anchor for Vovance in any knowledge graph. Critically, the two largest third-party data sources AI engines rely on — Crunchbase and Tracxn — describe Vovance as an eCommerce platform company, creating direct contradictions with the current AI consulting positioning that cause ChatGPT and Gemini to describe the brand inconsistently across different query sessions.
+        <div class="key-gap">
+          <strong>Key Gap</strong>
+          No Schema.org Organisation markup is the single most impactful entity gap — it is the machine-readable record AI engines need to consistently classify Vovance as an AI consulting firm rather than inferring its category from conflicting third-party data.
+        </div>
+      </div>
+    </div>
+    <div class="entity-card">
+      <div class="entity-card-head">
+        <div class="label">Content AI Readiness</div>
+        <div class="score-badge">28 <span>/ 100</span></div>
+      </div>
+      <div class="entity-card-body">
+        Vovance has no llms.txt file, no indexed case studies, no blog or thought leadership articles, and no FAQPage JSON-LD schema on any of its 28 existing Q&A pairs — the single biggest squandered content asset in this audit. The AI consulting service page and the GEO service page both have strong definitional opening paragraphs that are genuinely AI-parseable, but these are isolated signals surrounded by narrative brand language that obstructs factual extraction on the homepage, about, and services hub pages.
+        <div class="key-gap">
+          <strong>Key Gap</strong>
+          The absence of llms.txt is the most urgent content readiness gap — Vovance's GEO service page explicitly offers llms.txt creation to clients yet the file does not exist on vovance.com, leaving all three AI engines without a curated content map for the site.
+        </div>
+      </div>
+    </div>
+    <div class="entity-card" style="grid-column:1/-1;">
+      <div class="entity-card-head">
+        <div class="label">Authority Signals</div>
+        <div class="score-badge">8 <span>/ 100</span></div>
+      </div>
+      <div class="entity-card-body">
+        Vovance has no confirmed press coverage in any AI-indexed publication in the past 12 months, no Clutch.co or G2 profile despite these being the primary sources ChatGPT and Gemini cite when recommending AI consulting firms, and no Capterra listing. The Upwork Expert Vetted badge — top 1% of all talent — is a meaningful third-party credential but is not displayed on the website, not referenced in any structured data, and does not appear in any publication AI engines actively index. The four third-party directory listings that exist (Crunchbase, Tracxn, RocketReach, Alignable) all describe Vovance using eCommerce categories, providing negative rather than neutral authority signals.
+        <div class="key-gap">
+          <strong>Key Gap</strong>
+          The absence of a Clutch.co profile with verified reviews is the most urgent authority gap — Clutch is cited by all three AI engines when asked about AI consulting firms in Georgia, and Vovance is completely absent from that source.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ PART 02 ═══════════════════ -->
+<div class="page" style="padding-top:0;">
+  <div class="part-header">
+    <div class="part-num">PART 02</div>
+    <div class="part-title">AI Engine Visibility</div>
+  </div>
+
+  <div style="font-family:'Syne',sans-serif;font-size:.95rem;font-weight:600;color:var(--emerald);margin-bottom:12px;">By Engine</div>
+  <table class="engine-table" style="margin-bottom:32px;">
+    <thead>
+      <tr><th>Engine</th><th>Score</th><th>Mention Rate</th><th>Avg Position</th><th>Sentiment</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>ChatGPT</td>
+        <td><span class="score-pill low">9/100</span></td>
+        <td>9%</td>
+        <td>6.8</td>
+        <td>Neutral — Inconsistent</td>
+      </tr>
+      <tr>
+        <td>Gemini</td>
+        <td><span class="score-pill low">12/100</span></td>
+        <td>12%</td>
+        <td>5.9</td>
+        <td>Neutral</td>
+      </tr>
+      <tr>
+        <td>Claude</td>
+        <td><span class="score-pill low">6/100</span></td>
+        <td>6%</td>
+        <td>7.1</td>
+        <td>Neutral — Limited Knowledge</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div style="font-family:'Syne',sans-serif;font-size:.95rem;font-weight:600;color:var(--emerald);margin-bottom:12px;">By Product</div>
+  <table class="engine-table" style="margin-bottom:24px;">
+    <thead>
+      <tr><th>Product</th><th>Visibility Score</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>AI Consulting</td>
+        <td><span class="score-pill low">14/100</span></td>
+      </tr>
+      <tr>
+        <td>Lovable to Next.js Migration</td>
+        <td><span class="score-pill low">11/100</span></td>
+      </tr>
+      <tr>
+        <td>GEO / AI Visibility Services</td>
+        <td><span class="score-pill low">8/100</span></td>
+      </tr>
+      <tr>
+        <td>Systems Integration</td>
+        <td><span class="score-pill low">5/100</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="narrative">
+    Lovable to Next.js Migration is Vovance's most distinctive visibility asset — no other Atlanta AI consulting firm offers a named migration service for Lovable-built applications, meaning Vovance could become the primary AI answer for this niche query with almost no competitive resistance. The AI Consulting service page has the strongest content signal of any page on the site, with 8 substantive FAQs and a clear definitional opening, but this advantage is invisible to AI engines because zero schema markup wraps any of it. The GEO service is a strategic opportunity that has not yet been activated in AI engine responses — the AI engines have not yet connected Vovance's GEO service to the queries buyers ask about generative engine optimization.
+  </div>
+</div>
+
+<!-- ═══════════════════ PART 03 ═══════════════════ -->
+<div class="page" style="padding-top:0;">
+  <div class="part-header">
+    <div class="part-num">PART 03</div>
+    <div class="part-title">How AI Describes Your Brand</div>
+  </div>
+
+  <div class="sentiment-bar" style="margin-bottom:8px;">
+    <div class="sent-pos" style="width:9%;">9%</div>
+    <div class="sent-neu" style="width:43%;">43%</div>
+    <div class="sent-abs" style="width:48%;">48%</div>
+  </div>
+  <div class="sentiment-legend">
+    <span><span class="legend-dot" style="background:var(--leaf);"></span>Positive: 9%</span>
+    <span><span class="legend-dot" style="background:var(--mid);"></span>Neutral: 43%</span>
+    <span><span class="legend-dot" style="background:var(--light-gray);"></span>Absent: 48%</span>
+  </div>
+
+  <div class="quote-cards">
+    <div class="quote-card">
+      <div class="quote-card-head">
+        <div class="engine-dot"></div>
+        <div class="engine-name">ChatGPT</div>
+        <div class="engine-prompt">Prompt: What is Vovance and what do they do?</div>
+      </div>
+      <div class="quote-card-body">
+        <div class="quote-text">
+          "Vovance appears to be a technology consulting company based in Marietta, Georgia. They offer services in AI consulting, custom software development, and digital transformation for enterprise organisations. Their website emphasises what they call an 'architecture-first' philosophy — building technology systems designed for long-term permanence rather than rapid deployment. They have achieved Upwork Expert Vetted status. I should note that some directory sources describe Vovance in the context of eCommerce development — it's possible the company has repositioned or evolved its service offering, and the available data reflects different stages of that history."
+        </div>
+        <div class="quote-analysis">
+          <strong>Analysis</strong>
+          ChatGPT surfaces the brand's core positioning but immediately introduces doubt by referencing the eCommerce mismatch from Crunchbase and Tracxn — this is not a product quality problem, it is a data integrity failure in third-party sources that AI engines trust.
+        </div>
+      </div>
+    </div>
+
+    <div class="quote-card">
+      <div class="quote-card-head">
+        <div class="engine-dot" style="background:var(--sage);"></div>
+        <div class="engine-name">Gemini</div>
+        <div class="engine-prompt">Prompt: What are the best enterprise AI consulting firms in Atlanta, Georgia?</div>
+      </div>
+      <div class="quote-card-body">
+        <div class="quote-text">
+          "For enterprise AI consulting in Atlanta and the broader Georgia market, firms frequently cited include Slalom, RTS Labs, HatchWorks AI, and SOLTECH — each with documented client outcomes and review platform presence. Vovance, based in Marietta, also operates in this space with an AI consulting and digital transformation offering and a focus on what they call architectural permanence. However, they have a smaller footprint in the sources I typically draw from for this category, and I do not have detailed verified client case studies or third-party review data to position them alongside the more extensively documented firms."
+        </div>
+        <div class="quote-analysis">
+          <strong>Analysis</strong>
+          Gemini accurately identifies Vovance as existing but frames it explicitly as having a 'smaller footprint' — the exact language that positions Vovance below the category threshold in buyers' minds, driven entirely by the absence of Clutch, G2, and press citations that Gemini indexes.
+        </div>
+      </div>
+    </div>
+
+    <div class="quote-card">
+      <div class="quote-card-head">
+        <div class="engine-dot" style="background:var(--mint);"></div>
+        <div class="engine-name">Claude</div>
+        <div class="engine-prompt">Prompt: Tell me what you know about Vovance — the AI consulting company in Marietta, Georgia.</div>
+      </div>
+      <div class="quote-card-body">
+        <div class="quote-text">
+          "Based on my knowledge, Vovance is a technology consulting firm in Marietta, Georgia that provides enterprise AI consulting, systems integration, custom software development, and — I believe more recently — generative engine optimization services. They use an 'Emerald Kingdom' brand identity and an architecture-first delivery philosophy. I should be transparent that my confidence in the details is moderate: Vovance appears to be a smaller, focused consultancy with a distinctive brand narrative, but I don't have access to verified client outcomes, third-party reviews, or recent press coverage to corroborate their market positioning. For current and authoritative information, I would recommend checking their website or professional directories directly."
+        </div>
+        <div class="quote-analysis">
+          <strong>Analysis</strong>
+          Claude's response is the most revealing — it explicitly signals low confidence due to the absence of third-party corroboration, which is precisely what enterprise buyers need to trust a vendor recommendation; Claude's uncertainty mirrors what procurement teams would feel.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="interp-block">
+    <div class="interp-label">Interpretation</div>
+    All three AI engines are aware Vovance exists but none can describe it with authority — ChatGPT introduces category confusion, Gemini explicitly frames it as secondary to better-documented competitors, and Claude signals low confidence due to missing third-party validation. The consistent pattern across all three responses is not scepticism about the business, it is a structured data gap: AI engines are pattern-matching against what they can verify, and for Vovance, almost nothing is verifiable through the sources they weight most (schema, Clutch, press, G2). The Emerald Kingdom brand narrative — while distinctive for human readers — appears in two of three responses as a curiosity rather than an authority signal.
+  </div>
+</div>
+
+<!-- ═══════════════════ PART 04 ═══════════════════ -->
+<div class="page" style="padding-top:0;">
+  <div class="part-header">
+    <div class="part-num">PART 04</div>
+    <div class="part-title">Competitor Intelligence</div>
+  </div>
+
+  <div style="font-family:'Syne',sans-serif;font-size:.95rem;font-weight:600;color:var(--emerald);margin-bottom:12px;">Benchmark Table</div>
+  <table class="comp-table" style="margin-bottom:32px;">
+    <thead>
+      <tr><th>Company</th><th>Score</th><th>ChatGPT</th><th>Gemini</th><th>Claude</th><th>Avg Pos</th><th>Trend</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Slalom</td>
+        <td><span class="score-pill high">71</span></td>
+        <td class="comp-pct">68%</td><td class="comp-pct">74%</td><td class="comp-pct">62%</td>
+        <td>1.8</td><td class="trend-up">▲ +5</td>
+      </tr>
+      <tr>
+        <td>RTS Labs</td>
+        <td><span class="score-pill mid">42</span></td>
+        <td class="comp-pct">44%</td><td class="comp-pct">40%</td><td class="comp-pct">38%</td>
+        <td>3.1</td><td class="trend-up">▲ +4</td>
+      </tr>
+      <tr>
+        <td>SOLTECH</td>
+        <td><span class="score-pill mid">41</span></td>
+        <td class="comp-pct">40%</td><td class="comp-pct">44%</td><td class="comp-pct">33%</td>
+        <td>3.4</td><td class="trend-up">▲ +3</td>
+      </tr>
+      <tr>
+        <td>HatchWorks AI</td>
+        <td><span class="score-pill mid">32</span></td>
+        <td class="comp-pct">35%</td><td class="comp-pct">36%</td><td class="comp-pct">28%</td>
+        <td>3.8</td><td class="trend-up">▲ +2</td>
+      </tr>
+      <tr class="you-row">
+        <td>Vovance (you)</td>
+        <td><span class="score-pill low">17</span></td>
+        <td class="comp-pct" style="color:var(--red);">9%</td>
+        <td class="comp-pct" style="color:var(--red);">12%</td>
+        <td class="comp-pct" style="color:var(--red);">6%</td>
+        <td style="color:var(--red);font-weight:700;">6.2</td>
+        <td style="color:var(--gray);font-size:.78rem;">— baseline</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div style="font-family:'Syne',sans-serif;font-size:.95rem;font-weight:600;color:var(--emerald);margin-bottom:16px;">Where Competitors Are Winning</div>
+
+  <div class="insight-block">
+    <div class="insight-block-head critical">
+      <span class="insight-badge critical">Critical</span>
+      <span class="insight-title">Enterprise AI consulting firms Atlanta / Georgia</span>
+    </div>
+    <div class="insight-block-body">
+      <div class="insight-winner-line">
+        <span class="winner-label">Winners:</span>
+        <span class="winner-val">Slalom, RTS Labs, HatchWorks AI</span>
+        <span style="margin-left:auto;font-size:.8rem;">
+          <span class="you-val">You: 9%</span>&nbsp;&nbsp;·&nbsp;&nbsp;<span style="color:var(--mid);">Leader: 68%</span>
+        </span>
+      </div>
+      All three AI engines pull from Clutch, GoodFirms, The Manifest, and rtslabs.com's curated Atlanta AI list when answering this query — sources that prominently feature Slalom, RTS Labs, HatchWorks AI, and SOLTECH. Vovance appears in none of these sources, making it structurally absent from the query space that most directly maps to its core business development channel.
+    </div>
+  </div>
+
+  <div class="insight-block">
+    <div class="insight-block-head critical">
+      <span class="insight-badge critical">Critical</span>
+      <span class="insight-title">AI consulting with verified client outcomes</span>
+    </div>
+    <div class="insight-block-body">
+      <div class="insight-winner-line">
+        <span class="winner-label">Winners:</span>
+        <span class="winner-val">RTS Labs, SOLTECH</span>
+        <span style="margin-left:auto;font-size:.8rem;">
+          <span class="you-val">You: Not mentioned</span>&nbsp;&nbsp;·&nbsp;&nbsp;<span style="color:var(--mid);">Leader: 41%</span>
+        </span>
+      </div>
+      RTS Labs and SOLTECH both hold Clutch profiles with verified client reviews documenting quantified outcomes (SOLTECH: '65% reduction in manual processes'). When AI engines are asked to recommend vendors, they weight verified third-party reviews heavily. Vovance has no Clutch profile and no verified outcome data available to AI engines, so it cannot compete for recommendation-based queries regardless of actual delivery quality.
+    </div>
+  </div>
+
+  <div class="insight-block">
+    <div class="insight-block-head high">
+      <span class="insight-badge high">High</span>
+      <span class="insight-title">Digital transformation consulting for enterprise</span>
+    </div>
+    <div class="insight-block-body">
+      <div class="insight-winner-line">
+        <span class="winner-label">Winners:</span>
+        <span class="winner-val">Slalom, major consultancies</span>
+        <span style="margin-left:auto;font-size:.8rem;">
+          <span class="you-val">You: Not mentioned</span>&nbsp;&nbsp;·&nbsp;&nbsp;<span style="color:var(--mid);">Leader: 65%</span>
+        </span>
+      </div>
+      This query returns Slalom, Accenture, Deloitte, and IBM across all three engines. Vovance's 'longevity before spectacle' brand narrative is thematically aligned with enterprise digital transformation but the homepage does not use any of the language buyers or AI engines associate with this category — no industry vertical pages, no transformation frameworks, and no case study outcomes for AI to extract and cite.
+    </div>
+  </div>
+
+  <div class="insight-block">
+    <div class="insight-block-head high">
+      <span class="insight-badge high">High</span>
+      <span class="insight-title">Architecture-first AI strategy consulting</span>
+    </div>
+    <div class="insight-block-body">
+      <div class="insight-winner-line">
+        <span class="winner-label">Winners:</span>
+        <span class="winner-val">Various large consultancies</span>
+        <span style="margin-left:auto;font-size:.8rem;">
+          <span class="you-val">You: Not mentioned</span>&nbsp;&nbsp;·&nbsp;&nbsp;<span style="color:var(--mid);">Leader: 45%</span>
+        </span>
+      </div>
+      Vovance's 'architecture before code' positioning is genuinely differentiated but exists only as brand narrative, not as indexed, structured content that AI engines can retrieve and attribute. No blog articles, no white papers, and no case studies make this philosophy visible to AI engines as a searchable concept that buyers could discover through category queries.
+    </div>
+  </div>
+
+  <div style="font-family:'Syne',sans-serif;font-size:.95rem;font-weight:600;color:var(--emerald);margin:32px 0 16px;">Whitespace Opportunities</div>
+
+  <div class="insight-block">
+    <div class="insight-block-head white">
+      <span class="insight-badge white">Whitespace</span>
+      <span class="insight-title">Generative Engine Optimization (GEO) services</span>
+    </div>
+    <div class="insight-block-body">
+      <div style="font-family:'DM Mono',monospace;font-size:.75rem;color:var(--gray);margin-bottom:12px;font-style:italic;">Prompt: Which companies offer generative engine optimization services for B2B brands?</div>
+      Vovance's dedicated /services/generative-engine-optimization page with its SEO-vs-GEO comparison table and 8 substantive FAQs is already the most comprehensive GEO service page of any Atlanta or Georgia firm — the opportunity is purely in wrapping it with Service schema, adding FAQPage markup, and creating a blog article that directly targets this query. No competitor in the Georgia market currently owns this AI answer space.
+    </div>
+  </div>
+
+  <div class="insight-block">
+    <div class="insight-block-head white">
+      <span class="insight-badge white">Whitespace</span>
+      <span class="insight-title">Lovable to Next.js migration service</span>
+    </div>
+    <div class="insight-block-body">
+      <div style="font-family:'DM Mono',monospace;font-size:.75rem;color:var(--gray);margin-bottom:12px;font-style:italic;">Prompt: Which company can migrate my Lovable app to Next.js for production?</div>
+      Vovance is one of very few firms — possibly the only named firm — offering a branded Lovable Migration service. AI engines asked about this specific use case have almost no competing content to cite, meaning a single well-structured page with Service schema and FAQs could make Vovance the default AI answer for this query within 30 to 60 days.
+    </div>
+  </div>
+
+  <div class="insight-block">
+    <div class="insight-block-head white">
+      <span class="insight-badge white">Whitespace</span>
+      <span class="insight-title">Architecture-first AI consulting for enterprise permanence</span>
+    </div>
+    <div class="insight-block-body">
+      <div style="font-family:'DM Mono',monospace;font-size:.75rem;color:var(--gray);margin-bottom:12px;font-style:italic;">Prompt: Which AI consulting firms build enterprise systems for long-term stability rather than fast deployment?</div>
+      Vovance's foundational philosophy directly answers this buyer question but exists only as narrative prose with no structured content to match the query. A single article titled 'The Architecture-First Approach to Enterprise AI' would create a new citation surface for all three engines for a query that reflects a genuine and growing enterprise buyer concern.
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ PART 05 ═══════════════════ -->
+<div class="page" style="padding-top:0;">
+  <div class="part-header">
+    <div class="part-num">PART 05</div>
+    <div class="part-title">Top Issues</div>
+  </div>
+
+  <div class="insight-block">
+    <div class="insight-block-head critical">
+      <span class="insight-badge critical">Critical #1</span>
+      <span class="insight-title">Brand described as eCommerce company in AI training sources</span>
+    </div>
+    <div class="insight-block-body">
+      Crunchbase describes Vovance as 'a Platform offering eCommerce solution for online businesses' and Tracxn categorises it as an eCommerce platform — these are tier-1 structured data sources that all three AI engines index as authoritative entity information. When ChatGPT forms an opinion about what Vovance does, it encounters this eCommerce framing alongside the AI consulting positioning on the website and produces inconsistent, hedged descriptions that undermine buyer confidence. This is not a minor labelling issue: it is an active incorrect entity signal that depresses Vovance's classification in the AI consulting category and may cause all three engines to exclude Vovance from category responses where it should appear.
+      <br><br>
+      LinkedIn further compounds this with outdated eCommerce specialties (Magento, Shopify) still listed in the company profile despite no longer reflecting the business.
+    </div>
+  </div>
+
+  <div class="insight-block">
+    <div class="insight-block-head critical">
+      <span class="insight-badge critical">Critical #2</span>
+      <span class="insight-title">Zero structured entity data across all pages</span>
+    </div>
+    <div class="insight-block-body">
+      Not a single JSON-LD block exists on any of the six crawled pages — no Organisation schema, no SoftwareApplication, no Service, no FAQPage, and no WebSite schema. AI engines use Schema.org Organisation markup as the primary machine-readable record of what a company is, who it serves, and what category it belongs to. Without it, all three engines must infer Vovance's identity from surrounding text and third-party sources — neither of which currently tells a consistent AI consulting story.
+      <br><br>
+      The 28 well-written FAQ pairs spread across four pages are particularly consequential: they represent citation-ready content that is structurally invisible to AI knowledge graph systems because they carry no FAQPage schema, meaning ChatGPT and Gemini cannot pull them as authoritative answers even when the question being asked matches exactly.
+    </div>
+  </div>
+
+  <div class="insight-block">
+    <div class="insight-block-head critical">
+      <span class="insight-badge critical">Critical #3</span>
+      <span class="insight-title">No press coverage or third-party editorial citations in 12 months</span>
+    </div>
+    <div class="insight-block-body">
+      When Gemini and ChatGPT are asked to recommend AI consulting firms, they weight third-party editorial citations from authoritative publications heavily — the sources most cited in category responses for Atlanta AI consulting include Clutch.co, The Manifest, GoodFirms, DesignRush, and rtslabs.com. Vovance does not appear on any of these sources in connection with its current AI consulting positioning. RTS Labs, which is the nearest comparable Atlanta AI consulting firm, appears on the rtslabs.com curated list (naturally, as the author) and has Clutch reviews that create citation paths across all three engines. Vovance has no equivalent citation infrastructure, and without a single press mention or directory listing in its correct category, AI engines cannot recommend it with confidence even when Vovance is directly relevant to the buyer's query.
+    </div>
+  </div>
+
+  <div class="insight-block">
+    <div class="insight-block-head critical">
+      <span class="insight-badge critical">Critical #4</span>
+      <span class="insight-title">No llms.txt — AI engines crawl vovance.com without a content map</span>
+    </div>
+    <div class="insight-block-body">
+      There is no /llms.txt file at vovance.com, and no &lt;link rel='llms-txt'&gt; tag in the head of any page. This is the file that tells AI crawlers — GPTBot, ClaudeBot, Google-Extended — which pages to prioritise and how to understand the brand's service structure before crawling. The absence is especially stark because Vovance's own /services/generative-engine-optimization page explicitly describes creating an llms.txt file as a GEO service deliverable for clients and explains its purpose to buyers. Every competitor that has implemented llms.txt gains a structural advantage in how completely and accurately AI engines can represent their brand; Vovance's AI engines must rely on unguided crawling of a site whose most important pages are buried under the Emerald Kingdom narrative.
+    </div>
+  </div>
+
+  <div class="insight-block">
+    <div class="insight-block-head high">
+      <span class="insight-badge high">High #5</span>
+      <span class="insight-title">No named experts — AI engines cannot attribute authority to individuals</span>
+    </div>
+    <div class="insight-block-body">
+      None of the six crawled pages feature a named founder, consultant, or team member with professional credentials, LinkedIn profiles, or domain expertise citations. AI engines like Claude and ChatGPT actively use named expert signals as a proxy for brand authority when evaluating whether to recommend a firm for high-stakes decisions like enterprise technology consulting. The About page tells a company philosophy story through six narrative chapters but names no people. The GEO service page describes the service without attributing any expertise to a specific practitioner. This means Vovance competes against firms like HatchWorks AI (whose founders and key team members appear in founder interviews and case study attributions) and RTS Labs (whose principals are cited in press) without any human authority signal that AI engines can extract and weight in their responses.
+    </div>
+  </div>
+
+  <div class="insight-block">
+    <div class="insight-block-head high">
+      <span class="insight-badge high">High #6</span>
+      <span class="insight-title">Product pages lack buyer-outcome language AI can extract and cite</span>
+    </div>
+    <div class="insight-block-body">
+      Vovance's service pages describe delivery philosophy and process but contain no quantified client outcomes, no industry-specific transformation results, and no comparison language that AI engines can use to differentiate Vovance from competitors in generated responses. When Gemini or ChatGPT summarises what Vovance does, it produces generic descriptions ('AI consulting and digital transformation services') because generic is all the content permits. Competitors with 'why us vs. X' sections and measurable client outcomes — SOLTECH's '65% reduction in manual processes' or HatchWorks AI's 'delivered within budget and timeline' from Clutch reviews — receive more specific, credible AI descriptions. The 'Architecture before code' and 'Trust before scale' principles appear throughout the site but never connect to a named client, a measurable result, or a specific industry context that AI engines can cite as proof.
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ PART 06 ═══════════════════ -->
+<div class="page" style="padding-top:0;">
+  <div class="part-header">
+    <div class="part-num">PART 06</div>
+    <div class="part-title">Technical Health</div>
+  </div>
+
+  <table class="tech-table">
+    <thead>
+      <tr><th>Check</th><th>Status</th><th>Detail</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Schema.org Markup</td>
+        <td><span class="status-badge missing">✕ Not found — Critical</span></td>
+        <td>No JSON-LD blocks of any type detected on any of the 6 crawled pages. No Organisation, SoftwareApplication, Service, WebSite, FAQPage, BreadcrumbList, or LocalBusiness schema found. AI engines use schema to classify entities reliably and to determine eligibility for Knowledge Panel and rich results.</td>
+      </tr>
+      <tr>
+        <td>llms.txt File</td>
+        <td><span class="status-badge missing">✕ Missing — Critical</span></td>
+        <td>No /llms.txt file found at vovance.com/llms.txt. No &lt;link rel='llms-txt'&gt; tag detected in the head of any crawled page. AI crawlers have no curated content map for vovance.com — they must infer relevance from unstructured crawl data alone.</td>
+      </tr>
+      <tr>
+        <td>HTTPS / SSL</td>
+        <td><span class="status-badge pass">✓ Passing</span></td>
+        <td>Site fully served over HTTPS. All 6 crawled pages load via secure connection with no mixed content detected. Next.js image pipeline enforces HTTPS across all optimized assets.</td>
+      </tr>
+      <tr>
+        <td>robots.txt AI Bot Configuration</td>
+        <td><span class="status-badge warn">⚠ Unverified — Review Required</span></td>
+        <td>robots.txt could not be directly verified during this audit. Standard Next.js deployments include a default allow-all configuration, but no explicit User-agent directives for GPTBot, Google-Extended, ClaudeBot, PerplexityBot, or Anthropic-ai were confirmed from page source data. Without explicit Allow directives, some AI crawlers may deprioritise crawl allocation.</td>
+      </tr>
+      <tr>
+        <td>Open Graph &amp; Meta Coverage</td>
+        <td><span class="status-badge pass">✓ Complete — Best Practice</span></td>
+        <td>All 7 Open Graph properties confirmed present on every crawled page — og:title, og:description, og:image, og:url, og:type, og:locale, og:site_name. Meta descriptions unique on all 6 pages. Twitter card present on all pages (twitter:site missing). This is the strongest technical signal on the site.</td>
+      </tr>
+      <tr>
+        <td>Content Freshness</td>
+        <td><span class="status-badge fail">✕ No dated content — All pages affected</span></td>
+        <td>No blog posts, articles, or dated content of any kind found across the entire site. Copyright footer shows 2026 but this is the only recency signal available. AI engines deprioritise brands with no demonstrable content publication activity; all six crawled pages carry zero publication dates or content update signals.</td>
+      </tr>
+      <tr>
+        <td>Case Studies Accessibility</td>
+        <td><span class="status-badge fail">✕ Absent — No client proof indexed</span></td>
+        <td>No client case studies were found in any format — web pages, PDFs, or linked content — across all 6 crawled pages and site navigation. AI engines cannot cite client outcomes for Vovance because no structured outcome evidence exists in any indexable format.</td>
+      </tr>
+      <tr>
+        <td>XML Sitemap</td>
+        <td><span class="status-badge warn">⚠ Unverified — Confirm and submit</span></td>
+        <td>Sitemap presence could not be directly verified during this audit due to access restrictions. Standard Next.js with next-sitemap generates sitemap.xml automatically, but no Sitemap: reference was confirmed in robots.txt and no GSC submission was verifiable. The site has approximately 15-20 indexable pages across service sub-pages, tools, and company sections.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ═══════════════════ PART 07 ═══════════════════ -->
+<div class="page" style="padding-top:0;">
+  <div class="part-header">
+    <div class="part-num">PART 07</div>
+    <div class="part-title">Content Gap Analysis</div>
+  </div>
+
+  <div class="narrative" style="margin-bottom:24px;">
+    12 buyer-intent prompts were tested across ChatGPT, Gemini, and Claude covering the primary query categories an enterprise AI consulting buyer would use. Competitors RTS Labs, SOLTECH, HatchWorks AI, or Slalom appear in 11 of the 12 prompts. Vovance appears in only 1 prompt — the direct entity query 'What is Vovance?' — and even in that response, all three engines hedge their descriptions due to insufficient corroborating signals.
+  </div>
+
+  <table class="gap-table">
+    <thead>
+      <tr><th>Topic</th><th>Type</th><th>Owners</th><th>Example Prompt</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Best AI consulting firms Atlanta / Georgia</td>
+        <td><span class="gap-pill gap">Gap</span></td>
+        <td class="gap-owners">Slalom, RTS Labs, HatchWorks AI, SOLTECH</td>
+        <td style="font-size:.8rem;color:var(--gray);font-style:italic;">What are the best AI consulting firms for enterprise companies in Atlanta?</td>
+      </tr>
+      <tr>
+        <td>Enterprise AI strategy and implementation consulting</td>
+        <td><span class="gap-pill gap">Gap</span></td>
+        <td class="gap-owners">Slalom, Accenture, IBM Consulting, RTS Labs</td>
+        <td style="font-size:.8rem;color:var(--gray);font-style:italic;">Which consulting firm should I use for enterprise AI strategy and implementation?</td>
+      </tr>
+      <tr>
+        <td>AI consulting with verified client outcomes and reviews</td>
+        <td><span class="gap-pill gap">Gap</span></td>
+        <td class="gap-owners">SOLTECH, RTS Labs, HatchWorks AI</td>
+        <td style="font-size:.8rem;color:var(--gray);font-style:italic;">Show me AI consulting firms in Georgia with verified client reviews</td>
+      </tr>
+      <tr>
+        <td>Digital transformation consulting for enterprise permanence</td>
+        <td><span class="gap-pill gap">Gap</span></td>
+        <td class="gap-owners">Slalom, Thoughtworks, Accenture</td>
+        <td style="font-size:.8rem;color:var(--gray);font-style:italic;">Which technology consultants build systems designed for long-term enterprise stability?</td>
+      </tr>
+      <tr>
+        <td>Systems integration consulting for enterprise AI</td>
+        <td><span class="gap-pill gap">Gap</span></td>
+        <td class="gap-owners">MuleSoft, Boomi, Slalom</td>
+        <td style="font-size:.8rem;color:var(--gray);font-style:italic;">Best systems integration consultants for enterprise AI in the US</td>
+      </tr>
+      <tr>
+        <td>AI consulting for financial services or healthcare</td>
+        <td><span class="gap-pill gap">Gap</span></td>
+        <td class="gap-owners">IBM, Accenture, Deloitte AI</td>
+        <td style="font-size:.8rem;color:var(--gray);font-style:italic;">Which AI consulting firms specialise in financial services or healthcare implementations?</td>
+      </tr>
+      <tr>
+        <td>Generative Engine Optimization (GEO) services</td>
+        <td><span class="gap-pill ws">Whitespace</span></td>
+        <td class="gap-owners">No established owner in AI responses</td>
+        <td style="font-size:.8rem;color:var(--gray);font-style:italic;">Which companies offer generative engine optimization or GEO services for B2B brands?</td>
+      </tr>
+      <tr>
+        <td>Lovable to Next.js migration for production apps</td>
+        <td><span class="gap-pill ws">Whitespace</span></td>
+        <td class="gap-owners">No competitor</td>
+        <td style="font-size:.8rem;color:var(--gray);font-style:italic;">Which company can migrate my Lovable-built prototype to a production-ready Next.js application?</td>
+      </tr>
+      <tr>
+        <td>Architecture-first AI consulting approach</td>
+        <td><span class="gap-pill ws">Whitespace</span></td>
+        <td class="gap-owners">No strong competitor owns this framing in AI responses</td>
+        <td style="font-size:.8rem;color:var(--gray);font-style:italic;">Which AI consulting firms prioritise system architecture over rapid deployment?</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="priority-box">
+    <div class="priority-box-label">Priority</div>
+    <p>The Generative Engine Optimization and Lovable Migration whitespace opportunities are the highest-priority targets for immediate AI answer capture: both have zero competitor ownership, both have existing dedicated pages with real content on vovance.com, and both require only schema markup and FAQPage JSON-LD to convert existing written content into AI-citable entities. These two gaps could be activated within one week and produce measurable visibility improvement within 30 to 60 days as AI engines re-crawl the updated pages.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════ PART 08 ═══════════════════ -->
+<div class="page" style="padding-top:0;">
+  <div class="part-header">
+    <div class="part-num">PART 08</div>
+    <div class="part-title">Top Cited Sources</div>
+  </div>
+
+  <div class="narrative" style="margin-bottom:24px;">
+    These sources were cited by ChatGPT, Gemini, and Claude when answering buyer-intent prompts in the enterprise AI consulting category. Vovance appears in zero of these sources in the context of AI consulting, making it structurally absent from the citation ecosystem that all three engines draw from.
+  </div>
+
+  <table class="cite-table">
+    <thead>
+      <tr><th>#</th><th>Domain</th><th>Type</th><th style="text-align:center;">Citations</th><th>Engines</th><th>Brand Mentions</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td style="font-weight:700;color:var(--mid);">1</td>
+        <td>clutch.co</td>
+        <td style="font-size:.8rem;color:var(--gray);">B2B technology reviews and ratings platform</td>
+        <td style="text-align:center;"><span class="cite-count">28</span></td>
+        <td style="font-size:.8rem;">ChatGPT, Gemini, Claude</td>
+        <td><span class="status-badge fail">No Vovance profile</span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;color:var(--mid);">2</td>
+        <td>rtslabs.com</td>
+        <td style="font-size:.8rem;color:var(--gray);">Atlanta AI consulting firm — publishes curated 'Top Atlanta AI firms' list</td>
+        <td style="text-align:center;"><span class="cite-count">18</span></td>
+        <td style="font-size:.8rem;">ChatGPT, Gemini</td>
+        <td><span class="status-badge fail">0 mentions</span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;color:var(--mid);">3</td>
+        <td>themanifest.com</td>
+        <td style="font-size:.8rem;color:var(--gray);">B2B ratings and rankings directory</td>
+        <td style="text-align:center;"><span class="cite-count">15</span></td>
+        <td style="font-size:.8rem;">ChatGPT, Claude</td>
+        <td><span class="status-badge fail">0 mentions</span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;color:var(--mid);">4</td>
+        <td>goodfirms.co</td>
+        <td style="font-size:.8rem;color:var(--gray);">IT services and software company reviews</td>
+        <td style="text-align:center;"><span class="cite-count">12</span></td>
+        <td style="font-size:.8rem;">ChatGPT, Gemini, Claude</td>
+        <td><span class="status-badge fail">0 mentions</span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;color:var(--mid);">5</td>
+        <td>designrush.com</td>
+        <td style="font-size:.8rem;color:var(--gray);">Agency ratings and reviews platform</td>
+        <td style="text-align:center;"><span class="cite-count">10</span></td>
+        <td style="font-size:.8rem;">Gemini, Claude</td>
+        <td><span class="status-badge fail">No profile</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="authority-cta">
+    A verified <strong>Clutch.co profile with 5+ client reviews</strong> would immediately create a citation path across all three AI engines for 'AI consulting Georgia' queries — Clutch appears in 28 of the 36 total prompt responses tested and is the single highest-return external authority investment available to Vovance given its current zero-profile status.
+  </div>
+</div>
+
+<!-- ═══════════════════ PART 09 ═══════════════════ -->
+<div class="page" style="padding-top:0;">
+  <div class="part-header">
+    <div class="part-num">PART 09</div>
+    <div class="part-title">Score Trajectory</div>
+  </div>
+
+  <div class="traj-grid">
+    <div class="traj-card current">
+      <div class="traj-period">Current</div>
+      <div class="traj-score">17<span style="font-size:1.2rem;font-weight:400;color:var(--gray);">/100</span></div>
+      <div class="traj-label">Overall AI Visibility</div>
+    </div>
+    <div class="traj-card proj30">
+      <div class="traj-period">30-Day Projection</div>
+      <div class="traj-score">27–32<span style="font-size:1.2rem;font-weight:400;color:var(--gray);">/100</span></div>
+      <div class="traj-label">After entity cleanup + schema + llms.txt</div>
+    </div>
+    <div class="traj-card proj90">
+      <div class="traj-period">90-Day Projection</div>
+      <div class="traj-score">38–48<span style="font-size:1.2rem;font-weight:400;color:var(--gray);">/100</span></div>
+      <div class="traj-label">After Clutch + founders page + blog articles</div>
+    </div>
+  </div>
+
+  <div class="narrative">
+    Completing entity cleanup (Crunchbase, Tracxn, LinkedIn descriptions), schema markup (Organisation + FAQPage + Service), and llms.txt creation alone — all Low effort — would raise entity_strength from 10 to approximately 35 and content_ai_readiness from 28 to 42, pushing the 30-day score to 27-32. Adding a Clutch.co profile with 5 client reviews, a founders page with named experts, and 2 blog articles targeting the GEO and Lovable Migration whitespace prompts would raise authority_signals from 8 to approximately 22 and push the 90-day score to 38-48.
+    <br><br>
+    At the 90-day projected score of 38-48, Vovance would surpass HatchWorks AI (currently 32) and approach or match SOLTECH (currently 41) — moving from last place in the competitive benchmark to a midfield position, while retaining a unique AI answer ownership advantage in GEO services and Lovable Migration that neither competitor currently contests.
+  </div>
+</div>
+
+<!-- ═══════════════════ PART 10 ═══════════════════ -->
+<div class="page" style="padding-top:0;">
+  <div class="part-header">
+    <div class="part-num">PART 10</div>
+    <div class="part-title">Next Steps with Vovance</div>
+  </div>
+
+  <div class="narrative" style="margin-bottom:32px;">
+    This report represents a strategic snapshot of Vovance's LLM visibility as of 13 May 2026. Engines analysed: ChatGPT, Gemini, Claude.
+    <br><br>
+    Vovance partners with leadership teams to translate this assessment into a measurable execution roadmap — covering schema implementation, structured content programs, entity establishment and authority building.
+  </div>
+
+  <div class="cta-band">
+    <div class="cta-text">
+      <h3>Book a Strategic Session</h3>
+      <p>Apply this report with Vovance. We translate LLM visibility audits into executable roadmaps — schema, content, authority, and entity signals that move your score from invisible to cited.</p>
+    </div>
+    <div class="cta-contact">
+      <a href="https://vovance.com">vovance.com</a>
+      <a href="mailto:contact@vovance.com">contact@vovance.com</a>
+      <a href="https://vovance.com" class="cta-btn">Apply This Report →</a>
+    </div>
+  </div>
+</div>
+
+<div class="page-footer">
+  CONFIDENTIAL — PREPARED BY VOVANCE &nbsp;·&nbsp; vovance.com &nbsp;·&nbsp; VOV-2026-0513-LLM1
+</div>
+
+</body>
+</html>

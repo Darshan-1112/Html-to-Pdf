@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vovance — SEO & GEO Compatibility Audit</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink:        #0B1F12;
+    --forest:     #112918;
+    --emerald:    #1A3D24;
+    --mid:        #2A5C38;
+    --leaf:       #3A7D50;
+    --sage:       #5BA374;
+    --mint:       #8FBF9F;
+    --pale:       #D4EBD9;
+    --cream:      #F5F9F6;
+    --white:      #FFFFFF;
+    --gold:       #C9A84C;
+    --gold-light: #E8CC82;
+    --red:        #C0392B;
+    --red-light:  #F9ECEB;
+    --orange:     #D35400;
+    --orange-light:#FEF3E8;
+    --gray:       #6B7C6E;
+    --light-gray: #E8EDE9;
+    --rule:       #D0DDD2;
+  }
+
+  html { font-size: 16px; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--ink); line-height: 1.6; }
+
+  /* ── COVER ── */
+  .cover {
+    min-height: 100vh;
+    background: var(--forest);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 70% 50% at 85% 20%, rgba(58,125,80,.18) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 60% at 10% 80%, rgba(26,61,36,.5) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .cover-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(90,163,116,.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(90,163,116,.06) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .cover-top-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 48px;
+    border-bottom: 1px solid rgba(143,191,159,.18);
+  }
+  .cover-logo { display: flex; align-items: center; gap: 14px; }
+  .logo-diamond { width: 36px; height: 36px; background: var(--gold); transform: rotate(45deg); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .logo-diamond-inner { width: 16px; height: 16px; background: var(--forest); }
+  .logo-text { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.35rem; letter-spacing: .18em; color: var(--white); }
+  .logo-sub { font-size: .6rem; letter-spacing: .22em; color: var(--mint); text-transform: uppercase; font-weight: 500; margin-top: 2px; }
+  .cover-date-tag { font-family: 'DM Mono', monospace; font-size: .7rem; color: var(--mint); letter-spacing: .08em; text-align: right; }
+
+  .cover-body { flex: 1; position: relative; display: flex; flex-direction: column; padding: 64px 48px 0; }
+  .cover-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(143,191,159,.1); border: 1px solid rgba(143,191,159,.3);
+    border-radius: 100px; padding: 6px 16px;
+    font-size: .7rem; letter-spacing: .16em; color: var(--mint);
+    text-transform: uppercase; font-weight: 600; width: fit-content; margin-bottom: 32px;
+  }
+  .cover-tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--sage); }
+  .cover-headline { font-family: 'Syne', sans-serif; font-weight: 800; font-size: clamp(2.8rem, 6vw, 5rem); line-height: 1.0; color: var(--white); letter-spacing: -.01em; margin-bottom: 12px; }
+  .cover-headline span { color: var(--gold); }
+  .cover-subhead { font-size: 1.05rem; color: var(--mint); font-weight: 300; letter-spacing: .03em; margin-bottom: 48px; max-width: 580px; }
+
+  .cover-prepared { display: flex; gap: 48px; margin-bottom: 44px; }
+  .cover-prepared-item label { display: block; font-size: .65rem; text-transform: uppercase; letter-spacing: .18em; color: var(--sage); font-weight: 600; margin-bottom: 4px; }
+  .cover-prepared-item span { font-size: .9rem; color: var(--white); }
+  .cover-prepared-item a { color: var(--gold-light); text-decoration: none; font-size: .9rem; }
+
+  /* Score band — 4 category scores */
+  .cover-score-band {
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(143,191,159,.15);
+    border-radius: 16px;
+    padding: 32px 36px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 36px;
+    align-items: center;
+  }
+  .main-score-circle { width: 130px; height: 130px; border-radius: 50%; border: 4px solid var(--gold); display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; background: rgba(201,168,76,.06); }
+  .score-num { font-family: 'Syne', sans-serif; font-size: 2.8rem; font-weight: 800; color: var(--gold); line-height: 1; }
+  .score-denom { font-size: .85rem; color: var(--sage); font-weight: 500; }
+  .score-label { font-size: .6rem; text-transform: uppercase; letter-spacing: .14em; color: var(--mint); margin-top: 6px; font-weight: 600; text-align: center; }
+  .cover-score-sub { font-size: .78rem; color: var(--red); background: rgba(192,57,43,.12); border: 1px solid rgba(192,57,43,.25); border-radius: 6px; padding: 6px 12px; margin-top: 10px; font-weight: 500; width: fit-content; }
+
+  .cover-cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .cover-cat-item {
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(143,191,159,.14);
+    border-radius: 10px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .cat-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--mint); font-weight: 600; }
+  .cat-score { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.3rem; }
+  .cat-score.good { color: var(--sage); }
+  .cat-score.mid  { color: var(--gold); }
+  .cat-score.bad  { color: var(--red); }
+
+  .cover-footer { position: relative; padding: 20px 48px; border-top: 1px solid rgba(143,191,159,.12); display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+  .cover-footer span { font-size: .68rem; color: var(--sage); letter-spacing: .1em; text-transform: uppercase; }
+  .report-id { font-family: 'DM Mono', monospace; font-size: .68rem; color: rgba(143,191,159,.5); }
+
+  /* ── PAGE ── */
+  .page { max-width: 960px; margin: 0 auto; padding: 64px 48px; }
+
+  /* ── PART HEADER ── */
+  .part-header { display: flex; align-items: flex-start; gap: 20px; margin-bottom: 40px; padding-bottom: 24px; border-bottom: 2px solid var(--rule); }
+  .part-num { font-family: 'DM Mono', monospace; font-size: .65rem; font-weight: 500; letter-spacing: .2em; color: var(--sage); text-transform: uppercase; background: var(--pale); border-radius: 6px; padding: 5px 10px; white-space: nowrap; margin-top: 6px; }
+  .part-title { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 700; color: var(--emerald); line-height: 1.2; }
+
+  /* ── STRIKING CALLOUT ── */
+  .striking-box {
+    background: var(--emerald);
+    border-radius: 14px;
+    padding: 28px 30px;
+    color: var(--white);
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .striking-box::before {
+    content: '';
+    position: absolute;
+    top: -20px; right: -20px;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: rgba(201,168,76,.1);
+    pointer-events: none;
+  }
+  .striking-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(201,168,76,.15);
+    border: 1px solid rgba(201,168,76,.35);
+    border-radius: 100px;
+    padding: 4px 12px;
+    font-size: .65rem;
+    letter-spacing: .18em;
+    color: var(--gold-light);
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+  .striking-box h3 { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; color: var(--gold); margin-bottom: 12px; }
+  .striking-box p { font-size: .88rem; line-height: 1.75; color: rgba(255,255,255,.85); }
+
+  /* ── SCORE BREAKDOWN TABLE ── */
+  .breakdown-table { width: 100%; border-collapse: collapse; font-size: .88rem; margin-bottom: 28px; }
+  .breakdown-table thead tr { background: var(--emerald); color: var(--white); }
+  .breakdown-table thead th { padding: 11px 14px; text-align: left; font-size: .7rem; text-transform: uppercase; letter-spacing: .12em; font-weight: 600; font-family: 'Syne', sans-serif; }
+  .breakdown-table thead th:not(:first-child):not(:nth-child(2)) { text-align: center; }
+  .breakdown-table tbody tr:nth-child(even) { background: var(--cream); }
+  .breakdown-table tbody tr:nth-child(odd)  { background: var(--white); }
+  .breakdown-table tbody td { padding: 11px 14px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+  .breakdown-table tbody td:first-child { font-weight: 600; color: var(--emerald); }
+  .breakdown-table tbody td:not(:first-child):not(:nth-child(2)) { text-align: center; }
+
+  .pass-badge  { display:inline-block; font-size:.68rem; font-weight:700; padding:2px 8px; border-radius:100px; background:#e6f4ec; color:#1a6636; }
+  .partial-badge { display:inline-block; font-size:.68rem; font-weight:700; padding:2px 8px; border-radius:100px; background:var(--orange-light); color:var(--orange); }
+  .fail-badge  { display:inline-block; font-size:.68rem; font-weight:700; padding:2px 8px; border-radius:100px; background:var(--red-light); color:var(--red); }
+
+  /* ── NARRATIVE ── */
+  .narrative { background: var(--white); border-left: 4px solid var(--leaf); border-radius: 0 10px 10px 0; padding: 22px 26px; margin-bottom: 28px; font-size: .91rem; color: var(--ink); line-height: 1.75; }
+  .narrative-label { font-size: .65rem; text-transform: uppercase; letter-spacing: .18em; color: var(--sage); font-weight: 700; margin-bottom: 8px; }
+
+  /* ── SIGNAL TABLE (per-section) ── */
+  .signal-table { width: 100%; border-collapse: collapse; font-size: .85rem; margin-bottom: 28px; }
+  .signal-table thead tr { background: var(--mid); color: var(--white); }
+  .signal-table thead th { padding: 10px 13px; text-align: left; font-size: .68rem; text-transform: uppercase; letter-spacing: .12em; font-weight: 600; font-family: 'Syne', sans-serif; }
+  .signal-table thead th:not(:first-child):not(:nth-child(2)) { text-align: center; }
+  .signal-table tbody tr:nth-child(even) { background: var(--cream); }
+  .signal-table tbody tr:nth-child(odd)  { background: var(--white); }
+  .signal-table tbody td { padding: 10px 13px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+  .signal-table tbody td:not(:first-child):not(:nth-child(2)) { text-align: center; }
+  .signal-id { font-family: 'DM Mono', monospace; font-size: .72rem; font-weight: 600; color: var(--mid); background: var(--pale); border-radius: 4px; padding: 2px 6px; }
+  .signal-name { font-weight: 500; color: var(--ink); }
+  .effort-pill { font-size: .68rem; font-weight: 600; padding: 2px 8px; border-radius: 100px; }
+  .effort-low    { background: var(--pale); color: var(--mid); }
+  .effort-medium { background: var(--orange-light); color: var(--orange); }
+  .effort-high   { background: var(--red-light); color: var(--red); }
+  .impact-pill { font-size: .68rem; font-weight: 600; padding: 2px 8px; border-radius: 100px; }
+  .impact-critical { background: var(--red-light); color: var(--red); }
+  .impact-high     { background: var(--orange-light); color: var(--orange); }
+  .impact-medium   { background: var(--pale); color: var(--mid); }
+
+  /* ── SIGNAL DETAIL CARD ── */
+  .signal-card { background: var(--white); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; margin-bottom: 20px; }
+  .signal-card-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; gap: 12px; }
+  .signal-card-head.fail    { background: var(--red-light); border-bottom: 1px solid #f5c6c2; }
+  .signal-card-head.partial { background: var(--orange-light); border-bottom: 1px solid #f9d5b0; }
+  .signal-card-head.pass    { background: #e6f4ec; border-bottom: 1px solid #b7ddc5; }
+  .signal-card-title { display: flex; align-items: center; gap: 10px; }
+  .signal-card-title .sig-id { font-family: 'DM Mono', monospace; font-size: .75rem; font-weight: 600; padding: 4px 8px; border-radius: 5px; }
+  .fail .sig-id    { background: var(--red); color: var(--white); }
+  .partial .sig-id { background: var(--orange); color: var(--white); }
+  .pass .sig-id    { background: var(--leaf); color: var(--white); }
+  .signal-card-title .sig-name { font-family: 'Syne', sans-serif; font-size: .92rem; font-weight: 700; color: var(--ink); }
+  .sig-score-tag { font-family: 'Syne', sans-serif; font-size: .85rem; font-weight: 700; white-space: nowrap; }
+  .fail .sig-score-tag    { color: var(--red); }
+  .partial .sig-score-tag { color: var(--orange); }
+  .pass .sig-score-tag    { color: var(--leaf); }
+  .signal-card-body { padding: 20px 22px; }
+  .evidence-block { margin-bottom: 16px; }
+  .evidence-label { font-size: .65rem; text-transform: uppercase; letter-spacing: .18em; color: var(--sage); font-weight: 700; margin-bottom: 8px; }
+  .evidence-text { font-size: .87rem; line-height: 1.72; color: #334739; }
+  .fix-block { background: var(--cream); border-left: 3px solid var(--leaf); border-radius: 0 8px 8px 0; padding: 14px 16px; }
+  .fix-label { font-size: .65rem; text-transform: uppercase; letter-spacing: .18em; color: var(--leaf); font-weight: 700; margin-bottom: 8px; }
+  .fix-text { font-size: .87rem; line-height: 1.72; color: #334739; }
+  .fix-text code { font-family: 'DM Mono', monospace; font-size: .8rem; background: rgba(42,92,56,.1); padding: 1px 5px; border-radius: 3px; color: var(--mid); }
+
+  /* ── SECTION LABEL ── */
+  .section-label { font-family: 'Syne', sans-serif; font-size: .82rem; font-weight: 700; color: var(--white); background: var(--emerald); display: inline-block; padding: 5px 14px; border-radius: 6px; letter-spacing: .08em; text-transform: uppercase; margin: 32px 0 18px; }
+
+  /* ── BENCHMARK CARDS ── */
+  .bench-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 28px; }
+  .bench-card { background: var(--white); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; }
+  .bench-card-head { background: var(--forest); padding: 14px 20px; }
+  .bench-card-head .bname { font-family: 'Syne', sans-serif; font-weight: 700; font-size: .92rem; color: var(--white); }
+  .bench-card-head .burl  { font-size: .72rem; color: var(--sage); margin-top: 2px; }
+  .bench-card-head .bdesc { font-size: .72rem; color: var(--mint); margin-top: 4px; font-style: italic; }
+  .bench-card-body { padding: 0; }
+  .bench-col-head {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-bottom: 1px solid var(--rule);
+  }
+  .bench-col-head span {
+    font-size: .65rem;
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    font-weight: 700;
+    padding: 10px 16px;
+    color: var(--sage);
+  }
+  .bench-col-head span:first-child { border-right: 1px solid var(--rule); }
+  .bench-col-rows { display: grid; grid-template-columns: 1fr 1fr; }
+  .bench-col { padding: 14px 16px; font-size: .82rem; line-height: 1.65; color: #334739; }
+  .bench-col:first-child { border-right: 1px solid var(--rule); }
+  .bench-col li { margin-bottom: 10px; padding-left: 14px; position: relative; }
+  .bench-col li::before { content: ''; position: absolute; left: 0; top: 8px; width: 5px; height: 5px; border-radius: 50%; background: var(--sage); }
+  .bench-note {
+    background: var(--pale);
+    border-top: 1px solid var(--rule);
+    padding: 12px 16px;
+    font-size: .8rem;
+    color: #2a4a33;
+    line-height: 1.65;
+  }
+  .bench-note strong { color: var(--mid); }
+
+  /* ── CTA BAND ── */
+  .cta-band { background: var(--forest); border-radius: 16px; padding: 44px 40px; display: flex; gap: 40px; align-items: center; justify-content: space-between; position: relative; overflow: hidden; }
+  .cta-band::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 50% 70% at 85% 50%, rgba(58,125,80,.18) 0%, transparent 60%); pointer-events: none; }
+  .cta-text { position: relative; }
+  .cta-text h3 { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 700; color: var(--white); margin-bottom: 10px; }
+  .cta-text p { font-size: .88rem; color: var(--mint); line-height: 1.65; max-width: 460px; }
+  .cta-contact { position: relative; text-align: right; flex-shrink: 0; }
+  .cta-contact a { display: block; font-family: 'Syne', sans-serif; font-weight: 700; font-size: .9rem; color: var(--gold); text-decoration: none; margin-bottom: 4px; }
+  .cta-btn { display: inline-block; margin-top: 14px; background: var(--gold); color: var(--forest); font-family: 'Syne', sans-serif; font-weight: 800; font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; padding: 11px 22px; border-radius: 8px; text-decoration: none; }
+
+  /* ── TRAJECTORY BOX ── */
+  .traj-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+  .traj-card { background: var(--white); border: 1px solid var(--rule); border-radius: 12px; padding: 22px 20px; text-align: center; }
+  .traj-period { font-family: 'DM Mono', monospace; font-size: .65rem; text-transform: uppercase; letter-spacing: .18em; color: var(--gray); margin-bottom: 10px; }
+  .traj-score { font-family: 'Syne', sans-serif; font-size: 2.6rem; font-weight: 800; line-height: 1; margin-bottom: 6px; }
+  .traj-card.now  .traj-score { color: var(--red); border-color: var(--rule); }
+  .traj-card.w2   .traj-score { color: var(--orange); border-color: var(--sage); }
+  .traj-card.full .traj-score { color: var(--leaf); border-color: var(--leaf); }
+  .traj-card.w2   { border-color: var(--sage); }
+  .traj-card.full { border-color: var(--leaf); }
+  .traj-label { font-size: .75rem; color: var(--gray); }
+
+  /* ── PAGE FOOTER ── */
+  .page-footer { text-align: center; padding: 22px 48px; border-top: 1px solid var(--rule); font-size: .68rem; color: var(--gray); letter-spacing: .08em; text-transform: uppercase; }
+
+  @media (max-width: 700px) {
+    .page { padding: 36px 18px; }
+    .cover-top-bar { padding: 20px 22px; }
+    .cover-body { padding: 36px 22px 0; }
+    .cover-score-band { grid-template-columns: 1fr; }
+    .cover-cat-grid { grid-template-columns: 1fr; }
+    .bench-grid { grid-template-columns: 1fr; }
+    .bench-col-rows { grid-template-columns: 1fr; }
+    .traj-row { grid-template-columns: 1fr; }
+    .cta-band { flex-direction: column; }
+    .cta-contact { text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ COVER ═══════════════════ -->
+<div class="cover">
+  <div class="cover-grid"></div>
+
+  <div class="cover-top-bar">
+    <div class="cover-logo">
+      <div class="logo-diamond"><div class="logo-diamond-inner"></div></div>
+      <div>
+        <div class="logo-text">VOVANCE</div>
+        <div class="logo-sub">The Emerald Kingdom of Technology</div>
+      </div>
+    </div>
+    <div class="cover-date-tag">REPORT DATE<br>May 2026</div>
+  </div>
+
+  <div class="cover-body">
+    <div class="cover-tag">SEO &amp; GEO Compatibility Audit</div>
+    <div class="cover-headline">SEO + GEO<br>Compatibility<br><span>Audit</span></div>
+    <div class="cover-subhead">How search engines and AI engines see your site — and the precise fixes to climb.</div>
+
+    <div class="cover-prepared">
+      <div class="cover-prepared-item">
+        <label>Prepared For</label>
+        <span>Vovance<br><a href="https://vovance.com">https://vovance.com</a></span>
+      </div>
+      <div class="cover-prepared-item">
+        <label>Report Date</label>
+        <span>May 2026</span>
+      </div>
+    </div>
+
+    <div class="cover-score-band">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+        <div class="main-score-circle">
+          <div class="score-num">38</div>
+          <div class="score-denom">/ 100</div>
+          <div class="score-label">Overall Score</div>
+        </div>
+        <div class="cover-score-sub">Poor — Urgent Action Required</div>
+      </div>
+      <div class="cover-cat-grid">
+        <div class="cover-cat-item">
+          <div class="cat-label">GEO / AI Visibility</div>
+          <div class="cat-score mid">40<span style="font-size:.9rem;font-weight:400;color:var(--sage);">/100</span></div>
+        </div>
+        <div class="cover-cat-item">
+          <div class="cat-label">Schema</div>
+          <div class="cat-score bad">0<span style="font-size:.9rem;font-weight:400;color:var(--sage);">/100</span></div>
+        </div>
+        <div class="cover-cat-item">
+          <div class="cat-label">SEO Fundamentals</div>
+          <div class="cat-score good">76<span style="font-size:.9rem;font-weight:400;color:var(--sage);">/100</span></div>
+        </div>
+        <div class="cover-cat-item">
+          <div class="cat-label">Technical &amp; Authority</div>
+          <div class="cat-score bad">33<span style="font-size:.9rem;font-weight:400;color:var(--sage);">/100</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cover-footer">
+    <span>CONFIDENTIAL — PREPARED BY VOVANCE</span>
+    <span>vovance.com</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════ PART 01 ═══════════════════ -->
+<div class="page">
+  <div class="part-header">
+    <div class="part-num">PART 01</div>
+    <div class="part-title">Executive Summary</div>
+  </div>
+
+  <div class="striking-box">
+    <div class="striking-badge">⚡ Striking Contradiction</div>
+    <h3>Vovance is selling the exact fixes their own site urgently needs.</h3>
+    <p>Vovance's own /services/generative-engine-optimization page explicitly lists 'llms.txt File Draft' as a client deliverable, describes Organization/FAQPage/Service schema implementation as a core GEO offering, and asks buyers 'What is llms.txt and why does it matter?' — yet vovance.com has no /llms.txt, zero JSON-LD schema blocks across all 6 pages, and no named E-E-A-T signals. Implementing these on vovance.com first is both the fastest lead-generation move and the strongest proof-of-capability signal a GEO services vendor can make.</p>
+  </div>
+
+  <div class="narrative">
+    <div class="narrative-label">Score Summary</div>
+    Vovance has the strongest technical SEO meta foundation of any site in this audit category — all 6 crawled pages carry complete canonical tags, full 7-property Open Graph sets, all 5 geo meta tags, and all 6 extended meta attributes globally applied. However, the site scores just 38/100 because the entire Schema category scores zero — not a single JSON-LD block exists across any of the 6 pages, including the GEO service page that explicitly offers schema implementation as a client deliverable. S1 through S6 are all critical zero-point failures that a single developer sprint can resolve. The GEO score of 40 is held back by the complete absence of llms.txt (G1, G2, G3), and the Technical score of 33 is pulled down by the absence of any named author pages (T2), zero blog content (T4), and no schema-referenced sameAs connections (T3). With a focused 2-week sprint on Low-effort signals alone, the overall score can reach 78–82/100.
+  </div>
+
+  <div style="font-family:'Syne',sans-serif;font-size:.95rem;font-weight:600;color:var(--emerald);margin-bottom:12px;">Score Breakdown</div>
+  <table class="breakdown-table" style="margin-bottom:32px;">
+    <thead>
+      <tr><th>Category</th><th>Weight</th><th>Score</th><th>Pass</th><th>Partial</th><th>Fail</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>GEO / AI Visibility</td>
+        <td>35%</td>
+        <td><span style="font-family:'Syne',sans-serif;font-weight:700;color:var(--orange);">40/100</span></td>
+        <td><span class="pass-badge">2</span></td>
+        <td><span class="partial-badge">2</span></td>
+        <td><span class="fail-badge">3</span></td>
+      </tr>
+      <tr>
+        <td>Schema / Structured Data</td>
+        <td>25%</td>
+        <td><span style="font-family:'Syne',sans-serif;font-weight:700;color:var(--red);">0/100</span></td>
+        <td><span class="pass-badge">0</span></td>
+        <td><span class="partial-badge">0</span></td>
+        <td><span class="fail-badge">6</span></td>
+      </tr>
+      <tr>
+        <td>SEO Fundamentals</td>
+        <td>25%</td>
+        <td><span style="font-family:'Syne',sans-serif;font-weight:700;color:var(--leaf);">76/100</span></td>
+        <td><span class="pass-badge">3</span></td>
+        <td><span class="partial-badge">5</span></td>
+        <td><span class="fail-badge">0</span></td>
+      </tr>
+      <tr>
+        <td>Technical &amp; Authority</td>
+        <td>15%</td>
+        <td><span style="font-family:'Syne',sans-serif;font-weight:700;color:var(--red);">33/100</span></td>
+        <td><span class="pass-badge">1</span></td>
+        <td><span class="partial-badge">1</span></td>
+        <td><span class="fail-badge">3</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div style="font-family:'Syne',sans-serif;font-size:.95rem;font-weight:600;color:var(--emerald);margin-bottom:12px;">Trajectory</div>
+  <div class="traj-row">
+    <div class="traj-card now">
+      <div class="traj-period">Current</div>
+      <div class="traj-score">38<span style="font-size:1.1rem;font-weight:400;color:var(--gray);">/100</span></div>
+      <div class="traj-label">Overall AI Visibility</div>
+    </div>
+    <div class="traj-card w2">
+      <div class="traj-period">2-Week Projection</div>
+      <div class="traj-score">74–78<span style="font-size:1rem;font-weight:400;color:var(--gray);">/100</span></div>
+      <div class="traj-label">Low-effort fixes only (G1–G3, S1–S2, S4–S6, T3)</div>
+    </div>
+    <div class="traj-card full">
+      <div class="traj-period">4–5 Week Projection</div>
+      <div class="traj-score">82–86<span style="font-size:1rem;font-weight:400;color:var(--gray);">/100</span></div>
+      <div class="traj-label">Including S3, T2 — top-tier GEO-optimized brand</div>
+    </div>
+  </div>
+
+  <div class="narrative">
+    Completing G1, G2, G3, S1, S2, S4, S5, S6, and T3 — all Low effort fixes requiring no new content creation — would move the overall score from 38 to approximately 74–78/100 within 2 weeks, driven primarily by the Schema category jumping from 0 to 80 and the GEO category rising from 40 to 86. Adding S3 (Service schema for 9 pages, Medium effort) and T2 (team page with Person schema, Medium effort) over the following 2–3 weeks would push the score to 82–86/100 — placing Vovance among the top-tier GEO-optimized AI consulting brands and, critically, ahead of the Ambli AI audit score (32) and competitive with Digital Thinking's technical foundation.
+  </div>
+</div>
+
+
+<!-- ═══════════════════ PART 02 ═══════════════════ -->
+<div class="page" style="padding-top:0;">
+  <div class="part-header">
+    <div class="part-num">PART 02</div>
+    <div class="part-title">Critical Issues</div>
+  </div>
+
+  <p style="font-size:.9rem;color:var(--gray);margin-bottom:28px;">The highest-impact gaps blocking visibility today. Each is fixable with focused execution.</p>
+
+  <div class="signal-card">
+    <div class="signal-card-head fail">
+      <div class="signal-card-title">
+        <span class="sig-id">S1</span>
+        <span class="sig-name">Zero JSON-LD across all 6 pages</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-family:'DM Mono',monospace;font-size:.65rem;color:var(--red);background:rgba(192,57,43,.1);padding:3px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:.1em;">Schema Critical #1</span>
+        <span class="sig-score-tag fail">0 / 7 pts</span>
+      </div>
+    </div>
+    <div class="signal-card-body">
+      <div class="evidence-block">
+        <div class="evidence-label">Evidence</div>
+        <div class="evidence-text">No <code>&lt;script type='application/ld+json'&gt;</code> block was found on any of the 6 crawled pages — not on the homepage, not on /services/generative-engine-optimization which actively sells schema implementation, and not on any service sub-page. Vovance has no entity node in Google's Knowledge Graph, ChatGPT's entity layer, or Gemini's structured data index. Every one of the 6 Schema signals (S1–S6) scores zero — the entire 25-point category is forfeited. This is the single highest-impact fix available: Organization + ProfessionalService schema on the homepage is a 2-hour implementation that unlocks Knowledge Panel eligibility and FAQPage rich results immediately.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="signal-card">
+    <div class="signal-card-head fail">
+      <div class="signal-card-title">
+        <span class="sig-id">G1</span>
+        <span class="sig-name">No llms.txt — despite selling llms.txt as a service</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-family:'DM Mono',monospace;font-size:.65rem;color:var(--red);background:rgba(192,57,43,.1);padding:3px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:.1em;">GEO Critical #2</span>
+        <span class="sig-score-tag fail">0 / 8 pts</span>
+      </div>
+    </div>
+    <div class="signal-card-body">
+      <div class="evidence-block">
+        <div class="evidence-label">Evidence</div>
+        <div class="evidence-text">No /llms.txt file was found at vovance.com/llms.txt and no <code>&lt;link rel='llms-txt'&gt;</code> tag appears in the <code>&lt;head&gt;</code> of any of the 6 crawled pages. This means AI crawlers (GPTBot, ClaudeBot, PerplexityBot) have no curated content map for vovance.com and must infer relevance from unstructured page data. The contradiction is acute: Vovance's GEO service page explicitly promises clients an 'llms.txt File Draft' and explains its value — yet the vendor's own site omits it entirely. Creating this file takes under one hour and immediately gives AI engines a structured, authoritative map of Vovance's services, expertise, and key pages.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="signal-card">
+    <div class="signal-card-head fail">
+      <div class="signal-card-title">
+        <span class="sig-id">T2</span>
+        <span class="sig-name">No named persons — zero E-E-A-T signals</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-family:'DM Mono',monospace;font-size:.65rem;color:var(--red);background:rgba(192,57,43,.1);padding:3px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:.1em;">Technical Critical #3</span>
+        <span class="sig-score-tag fail">0 / 3 pts</span>
+      </div>
+    </div>
+    <div class="signal-card-body">
+      <div class="evidence-block">
+        <div class="evidence-label">Evidence</div>
+        <div class="evidence-text">None of the 6 crawled pages feature a named individual with photo, title, or professional credentials. The /about page tells a narrative kingdom story with no founder names. No team page exists. For an AI consulting firm advising enterprises on technology strategy, the absence of visible human expertise is a significant trust gap — AI engines cannot cite a named expert from Vovance, and enterprise buyers evaluating the firm have no way to assess credentials. Adding a team or founders page with LinkedIn cross-references and Person schema is Low effort and directly improves E-E-A-T scores and LLM citation confidence.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════ PART 03 ═══════════════════ -->
+<div class="page" style="padding-top:0;">
+  <div class="part-header">
+    <div class="part-num">PART 03</div>
+    <div class="part-title">All Signals Audited</div>
+  </div>
+  <p style="font-size:.88rem;color:var(--gray);margin-bottom:28px;">Every signal evaluated, with evidence, the recommended fix, effort and impact.</p>
+
+  <!-- GEO SECTION -->
+  <div class="section-label">GEO / AI Visibility</div>
+
+  <table class="signal-table">
+    <thead>
+      <tr><th>ID</th><th>Signal</th><th>Status</th><th>Score</th><th>Effort</th><th>Impact</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="signal-id">G1</span></td>
+        <td class="signal-name">llms.txt exists and is accessible</td>
+        <td><span class="fail-badge">FAIL</span></td>
+        <td>0/8</td>
+        <td><span class="effort-pill effort-low">Low</span></td>
+        <td><span class="impact-pill impact-critical">Critical</span></td>
+      </tr>
+      <tr>
+        <td><span class="signal-id">G2</span></td>
+        <td class="signal-name">llms.txt is well-structured</td>
+        <td><span class="fail-badge">FAIL</span></td>
+        <td>0/5</td>
+        <td><span class="effort-pill effort-low">Low</span></td>
+        <td><span class="impact-pill impact-critical">Critical</span></td>
+      </tr>
+      <tr>
+        <td><span class="signal-id">G3</span></td>
+        <td class="signal-name"><code>&lt;link rel="llms-txt"&gt;</code> present in page &lt;head&gt;</td>
+        <td><span class="fail-badge">FAIL</span></td>
+        <td>0/3</td>
+        <td><span class="effort-pill effort-low">Low</span></td>
+        <td><span class="impact-pill impact-high">High</span></td>
+      </tr>
+      <tr>
+        <td><span class="signal-id">G4</span></td>
+        <td class="signal-name">robots.txt has explicit AI bot directives</td>
+        <td><span class="partial-badge">PARTIAL</span></td>
+        <td>3/6</td>
+        <td><span class="effort-pill effort-low">Low</span></td>
+        <td><span class="impact-pill impact-high">High</span></td>
+      </tr>
+      <tr>
+        <td><span class="signal-id">G5</span></td>
+        <td class="signal-name">Geo meta tags — site-wide</td>
+        <td><span class="pass-badge">PASS</span></td>
+        <td>5/5</td>
+        <td><span class="effort-pill effort-low">Low</span></td>
+        <td><span class="impact-pill impact-high">High</span></td>
+      </tr>
+      <tr>
+        <td><span class="signal-id">G6</span></td>
+        <td class="signal-name">Definitional opening paragraphs on key pages</td>
+        <td><span class="partial-badge">PARTIAL</span></td>
+        <td>2/4</td>
+        <td><span class="effort-pill effort-medium">Medium</span></td>
+        <td><span class="impact-pill impact-high">High</span></td>
+      </tr>
+      <tr>
+        <td><span class="signal-id">G7</span></td>
+        <td class="signal-name">FAQ content — quantity and quality</td>
+        <td><span class="pass-badge">PASS</span></td>
+        <td>4/4</td>
+        <td><span class="effort-pill effort-low">Low</span></td>
+        <td><span class="impact-pill impact-critical">Critical</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- G1 -->
+  <div class="signal-card">
+    <div class="signal-card-head fail">
+      <div class="signal-card-title"><span class="sig-id">G1</span><span class="sig-name">llms.txt exists and is accessible</span></div>
+      <span class="sig-score-tag fail">FAIL — 0/8</span>
+    </div>
+    <div class="signal-card-body">
+      <div class="evidence-block">
+        <div class="evidence-label">Evidence</div>
+        <div class="evidence-text">No /llms.txt file was accessible at https://vovance.com/llms.txt. No <code>&lt;link rel='llms-txt'&gt;</code> tag was found in the <code>&lt;head&gt;</code> of any of the 6 crawled pages, including the homepage and the GEO service page. AI crawlers including GPTBot, ClaudeBot, and PerplexityBot receive no curated content index for vovance.com. Notably, the /services/generative-engine-optimization page explicitly describes llms.txt creation as a GEO service deliverable yet the file is absent from the vendor's own domain.</div>
+      </div>
+      <div class="fix-block">
+        <div class="fix-label">Recommended Fix</div>
+        <div class="fix-text">Create <code>/llms.txt</code> at the root level with a <code>#</code> heading ('Vovance — Enterprise AI Consulting & GEO Services'), a <code>&gt;</code> description block (one paragraph of brand description), and <code>##</code> sections for Services, Industries, Company, Tools, and Contact — each with hyperlinks and one-line descriptions per page. Add <code>&lt;link rel='llms-txt' href='https://vovance.com/llms.txt' /&gt;</code> to the global Next.js layout <code>&lt;head&gt;</code> component.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- G2 -->
+  <div class="signal-card">
+    <div class="signal-card-head fail">
+      <div class="signal-card-title"><span class="sig-id">G2</span><span class="sig-name">llms.txt is well-structured</span></div>
+      <span class="sig-score-tag fail">FAIL — 0/5</span>
+    </div>
+    <div class="signal-card-body">
+      <div class="evidence-block">
+        <div class="evidence-label">Evidence</div>
+        <div class="evidence-text">File does not exist — structure cannot be assessed. Auto-fail derived from G1 failure.</div>
+      </div>
+      <div class="fix-block">
+        <div class="fix-label">Recommended Fix</div>
+        <div class="fix-text">When created, the file must include: (1) <code># Vovance — Enterprise AI Consulting & Generative Engine Optimization</code> title, (2) <code>&gt;</code> one-paragraph brand description citing founding year, location, and service categories, (3) <code>## Services</code> section linking all 9 service pages with one-line descriptions, (4) <code>## Company</code> section linking /about and /why-vovance, (5) <code>## Tools</code> section linking the two interactive tools, (6) Contact section with email and booking link.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- G3 -->
+  <div class="signal-card">
+    <div class="signal-card-head fail">
+      <div class="signal-card-title"><span class="sig-id">G3</span><span class="sig-name">&lt;link rel="llms-txt"&gt; present in page &lt;head&gt;</span></div>
+      <span class="sig-score-tag fail">FAIL — 0/3</span>
+    </div>
+    <div class="signal-card-body">
+      <div class="evidence-block">
+        <div class="evidence-label">Evidence</div>
+        <div class="evidence-text">The <code>&lt;link rel='llms-txt'&gt;</code> discovery tag was not found in the <code>&lt;head&gt;</code> of any of the 6 crawled pages: vovance.com/, /services, /about, /why-vovance, /services/ai-consulting, or /services/generative-engine-optimization. Without this tag, browsers and AI crawlers that check page <code>&lt;head&gt;</code> for the llms.txt pointer receive no signal that a curated content map exists.</div>
+      </div>
+      <div class="fix-block">
+        <div class="fix-label">Recommended Fix</div>
+        <div class="fix-text">Once /llms.txt is created, add <code>&lt;link rel='llms-txt' href='https://vovance.com/llms.txt' /&gt;</code> to the root layout component in Next.js (<code>app/layout.tsx</code> or <code>pages/_document.tsx</code>). This applies site-wide in a single line change.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- G4 -->
+  <div class="signal-card">
+    <div class="signal-card-head partial">
+      <div class="signal-card-title"><span class="sig-id">G4</span><span class="sig-name">robots.txt has explicit AI bot directives</span></div>
+      <span class="sig-score-tag partial">PARTIAL — 3/6</span>
+    </div>
+    <div class="signal-card-body">
+      <div class="evidence-block">
+        <div class="evidence-label">Evidence</div>
+        <div class="evidence-text">The robots.txt file could not be directly fetched during this crawl. Standard Next.js deployments on Vercel include a default robots.txt that allows all user agents unless custom configuration is applied. No explicit Allow directives for GPTBot, Google-Extended, ClaudeBot, PerplexityBot, or Anthropic-ai were confirmed from the page source of any crawled page. Scored as 'default allow' assumption — 3 points.</div>
+      </div>
+      <div class="fix-block">
+        <div class="fix-label">Recommended Fix</div>
+        <div class="fix-text">Verify the current robots.txt content at https://vovance.com/robots.txt. Add explicit <code>User-agent + Allow: /</code> blocks for GPTBot, Google-Extended, ClaudeBot, PerplexityBot, and Anthropic-ai. Also add a <code>Sitemap: https://vovance.com/sitemap.xml</code> directive. In Next.js App Router, configure in <code>app/robots.ts</code> using the Robots API.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- G5 -->
+  <div class="signal-card">
+    <div class="signal-card-head pass">
+      <div class="signal-card-title"><span class="sig-id">G5</span><span class="sig-name">Geo meta tags — site-wide</span></div>
+      <span class="sig-score-tag pass">PASS — 5/5</span>
+    </div>
+    <div class="signal-card-body">
+      <div class="evidence-block">
+        <div class="evidence-label">Evidence</div>
+        <div class="evidence-text">All 5 geographic meta tags are confirmed present in the <code>&lt;head&gt;</code> of every crawled page including service sub-pages — applied globally via the Next.js layout: <code>meta name='geo.region' content='US-GA'</code>, <code>meta name='geo.placename' content='Marietta, Georgia, USA'</code>, <code>meta name='geo.position' content='33.9526;-84.5499'</code>, <code>meta name='ICBM' content='33.9526, -84.5499'</code>, <code>meta name='geo.country' content='US'</code>. This is the strongest GEO signal on the site and is a rare full-pass finding among AI consulting brands.</div>
+      </div>
+      <div class="fix-block">
+        <div class="fix-label">Recommended Fix</div>
+        <div class="fix-text">No action required. This is best-practice implementation. Maintain this configuration for all future pages added to the site.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- G6 -->
+  <div class="signal-card">
+    <div class="signal-card-head partial">
+      <div class="signal-card-title"><span class="sig-id">G6</span><span class="sig-name">Definitional opening paragraphs on key pages</span></div>
+      <span class="sig-score-tag partial">PARTIAL — 2/4</span>
+    </div>
+    <div class="signal-card-body">
+      <div class="evidence-block">
+        <div class="evidence-label">Evidence</div>
+        <div class="evidence-text">Two of the 6 crawled pages have strong definitional opening paragraphs. /services/ai-consulting opens with: 'AI consulting is a structured advisory service that helps organisations develop a clear, actionable strategy for adopting artificial intelligence...' — exactly the right format. /services/generative-engine-optimization opens with: 'Generative Engine Optimization (GEO) is the practice of improving how AI systems understand, describe, cite, and recommend your brand...' — also excellent. The remaining 4 pages (homepage, /about, /services, /why-vovance) all open with narrative brand language: 'Enter the Emerald Kingdom of Technology', 'The Chronicle of a Modern Kingdom', 'The Pillars That Hold the Kingdom', 'Most technology consultancies optimise for speed.' — none of these are definitional or LLM-parseable as factual entity statements.</div>
+      </div>
+      <div class="fix-block">
+        <div class="fix-label">Recommended Fix</div>
+        <div class="fix-text">Add a plain-language definitional opening sentence to the homepage (e.g., 'Vovance is an enterprise AI consulting and technology firm headquartered in Marietta, Georgia, providing AI strategy, systems integration, product engineering, and GEO services to businesses globally.'), /about (founding story with facts), and /services (service catalogue introduction). The Emerald Kingdom narrative can follow as H2 — the definitional sentence needs only to precede it or appear as a subtitle.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- G7 -->
+  <div class="signal-card">
+    <div class="signal-card-head pass">
+      <div class="signal-card-title"><span class="sig-id">G7</span><span class="sig-name">FAQ content — quantity and quality</span></div>
+      <span class="sig-score-tag pass">PASS — 4/4</span>
+    </div>
+    <div class="signal-card-body">
+      <div class="evidence-block">
+        <div class="evidence-label">Evidence</div>
+        <div class="evidence-text">28 FAQ items were confirmed across 4 of the 6 crawled pages. /services/ai-consulting: 8 FAQs with 100+ word answers each covering CTO-level decision criteria, consulting approach, engagement timelines, and industry-specific AI — outstanding quality. /services/generative-engine-optimization: 8 FAQs covering GEO definition, comparison to SEO, llms.txt, structured data, and measurement. /services (main): 6 FAQs. /why-vovance: 6 FAQs. All answers are substantive (80–200 words) and target genuine enterprise buyer questions. This exceeds the pass threshold of 8+ FAQs across 2+ pages.</div>
+      </div>
+      <div class="fix-block">
+        <div class="fix-label">Recommended Fix</div>
+        <div class="fix-text">No action required on quantity and quality. Immediate high-value action: add FAQPage JSON-LD schema (S2) to all 4 pages that contain FAQs — the content is already written and publication-ready for rich results.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHEMA SECTION -->
+  <div class="section-label">Schema / Structured Data</div>
+
+  <table class="signal-table">
+    <thead>
+      <tr><th>ID</th><th>Signal</th><th>Status</th><th>Score</th><th>Effort</th><th>Impact</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="signal-id">S1</span></td>
+        <td class="signal-name">Organization schema (JSON-LD)</td>
+        <td><span class="fail-badge">FAIL</span></td>
+        <td>0/7</td>
+        <td><span class="effort-pill effort-low">Low</span></td>
+        <td><span class="impact-pill impact-critical">Critical</span></td>
+      </tr>
+      <tr>
+        <td><span class="signal-id">S2</span></td>
+        <td class="signal-name">FAQPage schema on FAQ-bearing pages</td>
+        <td><span class="fail-badge">FAIL</span></td>
+        <td>0/6</td>
+        <td><span class="effort-pill effort-low">Low</span></td>
+        <td><span class="impact-pill impact-critical">Critical</span></td>
+      </tr>
+      <tr>
+        <td><span class="signal-id">S3</span></td>
+        <td class="signal-name">Service schema per capability/service</td>
+        <td><span class="fail-badge">FAIL</span></td>
+        <td>0/5</td>
+        <td><span class="effort-pill effort-medium">Medium</span></td>
+        <td><span class="impact-pill impact-high">High</span></td>
+      </tr>
+      <tr>
+        <td><span class="signal-id">S4</span></td>
+        <td class="signal-name">BreadcrumbList schema</td>
+        <td><span class="fail-badge">FAIL</span></td>
+        <td>0/3</td>
+        <td><span class="effort-pill effort-low">Low</span></td>
+        <td><span class="impact-pill impact-medium">Medium</span></td>
+      </tr>
+      <tr>
+        <td><span class="signal-id">S5</span></td>
+        <td class="signal-name">WebSite schema with SearchAction</td>
+        <td><span class="fail-badge">FAIL</span></td>
+        <td>0/2</td>
+        <td><span class="effort-pill effort-low">Low</span></td>
+        <td><span class="impact-pill impact-medium">Medium</span></td>
+      </tr>
+      <tr>
+        <td><span class="signal-id">S6</span></td>
+        <td class="signal-name">ProfessionalService / LocalBusiness schema</td>
+        <td><span class="fail-badge">FAIL</span></td>
+        <td>0/2</td>
+        <td><span class="effort-pill effort-low">Low</span></td>
+        <td><span class="impact-pill impact-high">High</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- S1 -->
+  <div class="signal-card">
+    <div class="signal-card-head fail">
+      <div class="signal-card-title"><span class="sig-id">S1</span><span class="sig-name">Organization schema (JSON-LD)</span></div>
+      <span class="sig-score-tag fail">FAIL — 0/7</span>
+    </div>
+    <div class="signal-card-body">
+      <div class="evidence-block">
+        <div class="evidence-label">Evidence</div>
+        <div class="evidence-text">No <code>&lt;script type='application/ld+json'&gt;</code> blocks were found on any of the 6 crawled pages. The homepage, /services, /about, /why-vovance, /services/ai-consulting, and /services/generative-engine-optimization all have zero structured data markup of any type. Vovance has no entity node in Google's Knowledge Graph and cannot be cited as a named organization by ChatGPT, Gemini, or Perplexity. The geographic coordinates are present in non-standard meta ICBM and geo.position tags — but these are not recognized by Google's structured data system.</div>
+      </div>
+      <div class="fix-block">
+        <div class="fix-label">Recommended Fix</div>
+        <div class="fix-text">Add <code>@type:Organization</code> JSON-LD to the homepage in a <code>&lt;script type='application/ld+json'&gt;</code> block: include name ('Vovance'), url ('https://vovance.com'), description (brand description), logo, address (1338 Eastbrooke Trace, Marietta, GA 30066), contactPoint, sameAs array (LinkedIn, Clutch if listed, Upwork profile URL), and geo coordinates. Combine in an <code>@graph</code> array with S6 ProfessionalService schema in the same block. In Next.js, inject via a Script component in <code>app/layout.tsx</code>.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S2 -->
+  <div class="signal-card">
+    <div class="signal-card-head fail">
+      <div class="signal-card-title"><span class="sig-id">S2</span><span class="sig-name">FAQPage schema on FAQ-bearing pages</span></div>
+      <span class="sig-score-tag fail">FAIL — 0/6</span>
+    </div>
+    <div class="signal-card-body">
+      <div class="evidence-block">
+        <div class="evidence-label">Evidence</div>
+        <div class="evidence-text">28 well-written FAQs exist across 4 pages — /services (6), /why-vovance (6), /services/ai-consulting (8), and /services/generative-engine-optimization (8) — but zero FAQPage JSON-LD was found on any of them. The /services/ai-consulting FAQs are particularly citation-ready: 8 questions with 100–200 word answers directly targeting enterprise buyer search queries. Every one of these 28 answers is a missed Google rich result and a missed LLM citation source.</div>
+      </div>
+      <div class="fix-block">
+        <div class="fix-label">Recommended Fix</div>
+        <div class="fix-text">Wrap each page's FAQ section in a FAQPage JSON-LD block with one <code>Question/acceptedAnswer</code> pair per FAQ. Start with /services/ai-consulting (8 FAQs, all 100+ words) — zero content rewriting required, direct copy-paste of existing Q&A pairs into the schema format. Deploy to all 4 FAQ-bearing pages in the same sprint as S1. Validate at https://search.google.com/test/rich-results after deployment.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S3 -->
+  <div class="signal-card">
+    <div class="signal-card-head fail">
+      <div class="signal-card-title"><span class="sig-id">S3</span><span class="sig-name">Service schema per capability/service</span></div>
+      <span class="sig-score-tag fail">FAIL — 0/5</span>
+    </div>
+    <div class="signal-card-body">
+      <div class="evidence-block">
+        <div class="evidence-label">Evidence</div>
+        <div class="evidence-text">Vovance offers 9 named services with dedicated sub-pages: AI Consulting, AI Solutions, Product Engineering, Systems Integration, Integrations & Automation, Modernisation & Migration, Custom Software, Lovable Migration, and Generative Engine Optimization. Each service has a full page with descriptions, use cases, and FAQs. None have <code>@type:Service</code> JSON-LD. These are 9 distinct AI-citable service entities that currently have no machine-readable definition — invisible to AI knowledge graph systems despite rich page content.</div>
+      </div>
+      <div class="fix-block">
+        <div class="fix-label">Recommended Fix</div>
+        <div class="fix-text">Add <code>@type:Service</code> JSON-LD to each of the 9 service sub-pages. Each block should include: name (e.g. 'AI Consulting'), serviceType, description (the first 200-word service description already on the page), provider (<code>@type:Organization</code>, name:Vovance, url:https://vovance.com), url (the service page URL), and <code>areaServed:Worldwide</code>. The GEO service page already has an excellent one-paragraph service definition ideal for the description field.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S4 -->
+  <div class="signal-card">
+    <div class="signal-card-head fail">
+      <div class="signal-card-title"><span class="sig-id">S4</span><span class="sig-name">BreadcrumbList schema</span></div>
+      <span class="sig-score-tag fail">FAIL — 0/3</span>
+    </div>
+    <div class="signal-card-body">
+      <div class="evidence-block">
+        <div class="evidence-label">Evidence</div>
+        <div class="evidence-text">No <code>@type:BreadcrumbList</code> JSON-LD was found on any of the 6 crawled pages. The service sub-pages each display a text navigation breadcrumb trail visible in-page but this is not marked up in JSON-LD. Breadcrumb rich results are absent from all Vovance SERP listings.</div>
+      </div>
+      <div class="fix-block">
+        <div class="fix-label">Recommended Fix</div>
+        <div class="fix-text">Add BreadcrumbList JSON-LD to all interior pages. For /services/ai-consulting, the list items are: Home (https://vovance.com) → Services (https://vovance.com/services) → AI Consulting. Implement once in the service sub-page layout template and it applies to all 9 service pages automatically. Low effort — deploy alongside S1 in the same JSON-LD script block.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S5 -->
+  <div class="signal-card">
+    <div class="signal-card-head fail">
+      <div class="signal-card-title"><span class="sig-id">S5</span><span class="sig-name">WebSite schema with SearchAction</span></div>
+      <span class="sig-score-tag fail">FAIL — 0/2</span>
+    </div>
+    <div class="signal-card-body">
+      <div class="evidence-block">
+        <div class="evidence-label">Evidence</div>
+        <div class="evidence-text">No <code>@type:WebSite</code> JSON-LD block was detected on the homepage or any other crawled page. The absence of WebSite schema means no sitelinks search box is eligible in Google SERPs for branded queries, and AI engines have no structured anchor point for the site as a named web entity distinct from the Organization entity.</div>
+      </div>
+      <div class="fix-block">
+        <div class="fix-label">Recommended Fix</div>
+        <div class="fix-text">Add <code>@type:WebSite</code> to the homepage JSON-LD <code>@graph</code> array alongside Organization and ProfessionalService: <code>{ '@type': 'WebSite', 'url': 'https://vovance.com', 'name': 'Vovance', 'description': 'Enterprise AI Consulting & Generative Engine Optimization' }</code>. If a site search exists or is planned, add <code>potentialAction: { '@type': 'SearchAction', ... }</code>.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S6 -->
+  <div class="signal-card">
+    <div class="signal-card-head fail">
+      <div class="signal-card-title"><span class="sig-id">S6</span><span class="sig-name">ProfessionalService / LocalBusiness schema</span></div>
+      <span class="sig-score-tag fail">FAIL — 0/2</span>
+    </div>
+    <div class="signal-card-body">
+      <div class="evidence-block">
+        <div class="evidence-label">Evidence</div>
+        <div class="evidence-text">No <code>@type:ProfessionalService</code> or <code>LocalBusiness</code> JSON-LD was found on the homepage or any page. The physical address (1338 Eastbrooke Trace, Marietta, GA 30066) and geo coordinates are present in non-standard meta tags but not in any structured data format recognized by Google's local ranking system. Vovance is ineligible for local pack results and Knowledge Panel business information without this schema.</div>
+      </div>
+      <div class="fix-block">
+        <div class="fix-label">Recommended Fix</div>
+        <div class="fix-text">Add <code>@type:ProfessionalService</code> to the homepage <code>@graph</code> array: include serviceType ('AI Consulting'), areaServed ('Worldwide' and 'Atlanta Metropolitan Area' for local), address (<code>@type:PostalAddress</code> with full Marietta GA address), geo (<code>@type:GeoCoordinates</code>, latitude:33.9526, longitude:-84.5499), and telephone. Combine with Organization in the same <code>@graph</code> array to avoid duplicate declarations.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEO FUNDAMENTALS SECTION -->
+  <div class="section-label">SEO Fundamentals</div>
+
+  <table class="signal-table">
+    <thead>
+      <tr><th>ID</th><th>Signal</th><th>Status</th><th>Score</th><th>Effort</th><th>Impact</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="signal-id">E1</span></td>
+        <td class="signal-name">Canonical tags — site-wide coverage</td>
+        <td><span class="pass-badge">PASS</span></td>
+        <td>5/5</td>
+        <td><span class="effort-pill effort-low">Low</span></td>
+        <td><span class="impact-pill impact-high">High</span></td>
+      </tr>
+      <tr>
+        <td><span class="signal-id">E2</span></td>
+        <td class="signal-name">Open Graph tags — completeness and coverage</td>
+        <td><span class="pass-badge">PASS</span></td>
+        <td>4/4</td>
+        <td><span class="effort-pill effort-low">Low</span></td>
+        <td><span class="impact-pill impact-medium">Medium</span></td>
+      </tr>
+      <tr>
+        <td><span class="signal-id">E3</span></td>
+        <td class="signal-name">Twitter / X card meta</td>
+        <td><span class="partial-badge">PARTIAL</span></td>
+        <td>1/2</td>
+        <td><span class="effort-pill effort-low">Low</span></td>
+        <td><span class="impact-pill impact-medium">Medium</span></td>
+      </tr>
+      <tr>
+        <td><span class="signal-id">E4</span></td>
+        <td class="signal-name">Meta descriptions — quality and coverage</td>
+        <td><span class="partial-badge">PARTIAL</span></td>
+        <td>3/4</td>
+        <td><span class="effort-pill effort-low">Low</span></td>
+        <td><span class="impact-pill impact-medium">Medium</span></td>
+      </tr>
+      <tr>
+        <td><span class="signal-id">E5</span></td>
+        <td class="signal-name">Title tag optimization</td>
+        <td><span class="partial-badge">PARTIAL</span></td>
+        <td>2/3</td>
+        <td><span class="effort-pill effort-low">Low</span></td>
+        <td><span class="impact-pill impact-medium">Medium</span></td>
+      </tr>
+      <tr>
+        <td><span class="signal-id">E6</span></td>
+        <td class="signal-name">Sitemap.xml accessible and submitted</td>
+        <td><span class="partial-badge">PARTIAL</span></td>
+        <td>1/3</td>
+        <td><span class="effort-pill effort-low">Low</span></td>
+        <td><span class="impact-pill impact-high">High</span></td>
+      </tr>
+      <tr>
+        <td><span class="signal-id">E7</span></td>
+        <td class="signal-name">robots.txt accessible and valid</td>
+        <td><span class="partial-badge">PARTIAL</span></td>
+        <td>1/2</td>
+        <td><span class="effort-pill effort-low">Low</span></td>
+        <td><span class="impact-pill impact-high">High</span></td>
+      </tr>
+      <tr>
+        <td><span class="signal-id">E8</span></td>
+        <td class="signal-name">Mobile viewport meta</td>
+        <td><span class="pass-badge">PASS</span></td>
+        <td>2/2</td>
+        <td><span class="effort-pill effort-low">Low</span></td>
+        <td><span class="impact-pill impact-medium">Medium</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- E1 -->
+  <div class="signal-card">
+    <div class="signal-card-head pass">
+      <div class="signal-card-title"><span class="sig-id">E1</span><span class="sig-name">Canonical tags — site-wide coverage</span></div>
+      <span class="sig-score-tag pass">PASS — 5/5</span>
+    </div>
+    <div class="signal-card-body">
+      <div class="evidence-block">
+        <div class="evidence-label">Evidence</div>
+        <div class="evidence-text">Self-referencing canonical <code>&lt;link rel='canonical'&gt;</code> tags were confirmed on all 6 crawled pages: https://vovance.com, /services, /about, /why-vovance, /services/ai-consulting, and /services/generative-engine-optimization. Each canonical value matches the page URL exactly. This is implemented globally via Next.js metadata — confirming it applies to all pages site-wide.</div>
+      </div>
+      <div class="fix-block">
+        <div class="fix-label">Recommended Fix</div>
+        <div class="fix-text">No action required. Full pass. Continue to verify canonical tags on any new pages added, particularly blog posts or tool pages that could generate parameterized URL variants.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- E2 -->
+  <div class="signal-card">
+    <div class="signal-card-head pass">
+      <div class="signal-card-title"><span class="sig-id">E2</span><span class="sig-name">Open Graph tags — completeness and coverage</span></div>
+      <span class="sig-score-tag pass">PASS — 4/4</span>
+    </div>
+    <div class="signal-card-body">
+      <div class="evidence-block">
+        <div class="evidence-label">Evidence</div>
+        <div class="evidence-text">All 7 Open Graph properties confirmed present on every one of the 6 crawled pages: og:title (unique per page), og:description (unique per page), og:image (https://vovance.com/vovance-card.png, consistent), og:url (unique per page), og:type (website), og:locale (en_US), og:site_name (Vovance). This is a full pass — the complete OG set is applied globally in the Next.js layout.</div>
+      </div>
+      <div class="fix-block">
+        <div class="fix-label">Recommended Fix</div>
+        <div class="fix-text">No action required on coverage. Improvement opportunity: create page-specific OG images for high-value service pages (/services/ai-consulting, /services/generative-engine-optimization) rather than the single site-wide vovance-card.png. Distinct OG images increase CTR by 10–15% on LinkedIn and Twitter shares.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- E3 -->
+  <div class="signal-card">
+    <div class="signal-card-head partial">
+      <div class="signal-card-title"><span class="sig-id">E3</span><span class="sig-name">Twitter / X card meta</span></div>
+      <span class="sig-score-tag partial">PARTIAL — 1/2</span>
+    </div>
+    <div class="signal-card-body">
+      <div class="evidence-block">
+        <div class="evidence-label">Evidence</div>
+        <div class="evidence-text">Twitter card meta is present on all 6 pages with 4 of the 5 required properties: twitter:card (summary_large_image), twitter:title (unique per page), twitter:description (unique per page), twitter:image (https://vovance.com/vovance-card.png). However, twitter:site — which attributes the card to a verified Twitter/X account — was not found in any of the 6 crawled pages.</div>
+      </div>
+      <div class="fix-block">
+        <div class="fix-label">Recommended Fix</div>
+        <div class="fix-text">Add <code>meta name='twitter:site' content='@VovanceTech'</code> (or the actual Vovance X handle) to the global Next.js layout head. Verify the Vovance X/Twitter account handle. If Vovance does not have an X account, this is also a GEO gap — create one and link it in the Organization schema sameAs array.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- E4 -->
+  <div class="signal-card">
+    <div class="signal-card-head partial">
+      <div class="signal-card-title"><span class="sig-id">E4</span><span class="sig-name">Meta descriptions — quality and coverage</span></div>
+      <span class="sig-score-tag partial">PARTIAL — 3/4</span>
+    </div>
+    <div class="signal-card-body">
+      <div class="evidence-block">
+        <div class="evidence-label">Evidence</div>
+        <div class="evidence-text">All 6 pages have unique, well-targeted meta descriptions. Four pages are within the optimal 140–160 character range. Two pages significantly exceed the limit: /why-vovance at approximately 198 characters will be truncated in Google SERPs, and /services/generative-engine-optimization at approximately 245 characters will lose the monitoring mention entirely in SERP truncation.</div>
+      </div>
+      <div class="fix-block">
+        <div class="fix-label">Recommended Fix</div>
+        <div class="fix-text">Shorten the /why-vovance description to approximately 145 chars. Shorten the GEO page description to: 'Vovance GEO services help brands become visible across ChatGPT, Gemini, Claude, and Perplexity — entity optimization, schema, llms.txt, and AI monitoring.' (155 chars).</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- E5 -->
+  <div class="signal-card">
+    <div class="signal-card-head partial">
+      <div class="signal-card-title"><span class="sig-id">E5</span><span class="sig-name">Title tag optimization</span></div>
+      <span class="sig-score-tag partial">PARTIAL — 2/3</span>
+    </div>
+    <div class="signal-card-body">
+      <div class="evidence-block">
+        <div class="evidence-label">Evidence</div>
+        <div class="evidence-text">All 6 pages have unique, keyword-containing title tags. Four pages are within optimal range. Two exceed 60 chars: /why-vovance at 63 chars (borderline) and /services/generative-engine-optimization at 72 chars ('Generative Engine Optimization (GEO) & AI Visibility Services | Vovance') — this will be visibly truncated in Google SERPs.</div>
+      </div>
+      <div class="fix-block">
+        <div class="fix-label">Recommended Fix</div>
+        <div class="fix-text">Shorten /services/generative-engine-optimization title to: 'GEO & AI Visibility Services | Vovance' (39 chars) or 'Generative Engine Optimization Services | Vovance' (50 chars). Shorten /why-vovance to: 'Why Vovance | AI & Technology Consulting Partner' (48 chars). Both changes preserve keyword coverage while preventing SERP truncation.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- E6 -->
+  <div class="signal-card">
+    <div class="signal-card-head partial">
+      <div class="signal-card-title"><span class="sig-id">E6</span><span class="sig-name">Sitemap.xml accessible and submitted</span></div>
+      <span class="sig-score-tag partial">PARTIAL — 1/3</span>
+    </div>
+    <div class="signal-card-body">
+      <div class="evidence-block">
+        <div class="evidence-label">Evidence</div>
+        <div class="evidence-text">The sitemap.xml could not be directly fetched during this crawl. Standard Next.js deployments generate a sitemap automatically when next-sitemap is configured, but no Sitemap: directive was confirmed in robots.txt, and no Google Search Console submission was verifiable. The site has at least 15–20 indexable pages, making sitemap submission important for full index coverage.</div>
+      </div>
+      <div class="fix-block">
+        <div class="fix-label">Recommended Fix</div>
+        <div class="fix-text">Verify /sitemap.xml returns HTTP 200 by accessing https://vovance.com/sitemap.xml directly. If using next-sitemap package, confirm the sitemap: config in <code>next.config.js</code>. Add <code>Sitemap: https://vovance.com/sitemap.xml</code> to the robots.txt file. Submit the sitemap URL in Google Search Console under Index &gt; Sitemaps.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- E7 -->
+  <div class="signal-card">
+    <div class="signal-card-head partial">
+      <div class="signal-card-title"><span class="sig-id">E7</span><span class="sig-name">robots.txt accessible and valid</span></div>
+      <span class="sig-score-tag partial">PARTIAL — 1/2</span>
+    </div>
+    <div class="signal-card-body">
+      <div class="evidence-block">
+        <div class="evidence-label">Evidence</div>
+        <div class="evidence-text">The robots.txt file could not be directly fetched during this crawl. Based on standard Next.js Vercel deployment patterns, a default robots.txt is assumed to exist and be accessible. No evidence of incorrect disallow rules was found — all pages are indexable per meta-robots: index, follow confirmed on all 6 pages. However, no Sitemap: reference was confirmed, and no explicit AI bot directives were confirmed.</div>
+      </div>
+      <div class="fix-block">
+        <div class="fix-label">Recommended Fix</div>
+        <div class="fix-text">Verify robots.txt exists at https://vovance.com/robots.txt. Add explicit AI crawler directives (GPTBot, Google-Extended, ClaudeBot, PerplexityBot, Anthropic-ai — each with <code>User-agent + Allow: /</code>) and add <code>Sitemap: https://vovance.com/sitemap.xml</code>. In Next.js App Router, configure via <code>app/robots.ts</code>.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- E8 -->
+  <div class="signal-card">
+    <div class="signal-card-head pass">
+      <div class="signal-card-title"><span class="sig-id">E8</span><span class="sig-name">Mobile viewport meta</span></div>
+      <span class="sig-score-tag pass">PASS — 2/2</span>
+    </div>
+    <div class="signal-card-body">
+      <div class="evidence-block">
+        <div class="evidence-label">Evidence</div>
+        <div class="evidence-text"><code>meta name='viewport' content='width=device-width, initial-scale=1'</code> confirmed on all 6 crawled pages. Applied globally via Next.js default metadata, ensuring consistent mobile-responsive behavior across the entire site. No viewport-related issues detected.</div>
+      </div>
+      <div class="fix-block">
+        <div class="fix-label">Recommended Fix</div>
+        <div class="fix-text">No action required.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TECHNICAL SECTION -->
+  <div class="section-label">Technical &amp; Authority</div>
+
+  <table class="signal-table">
+    <thead>
+      <tr><th>ID</th><th>Signal</th><th>Status</th><th>Score</th><th>Effort</th><th>Impact</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="signal-id">T1</span></td>
+        <td class="signal-name">Extended meta tags — site-wide</td>
+        <td><span class="pass-badge">PASS</span></td>
+        <td>4/4</td>
+        <td><span class="effort-pill effort-low">Low</span></td>
+        <td><span class="impact-pill impact-medium">Low</span></td>
+      </tr>
+      <tr>
+        <td><span class="signal-id">T2</span></td>
+        <td class="signal-name">Named author / expert pages with E-E-A-T signals</td>
+        <td><span class="fail-badge">FAIL</span></td>
+        <td>0/3</td>
+        <td><span class="effort-pill effort-medium">Medium</span></td>
+        <td><span class="impact-pill impact-critical">Critical</span></td>
+      </tr>
+      <tr>
+        <td><span class="signal-id">T3</span></td>
+        <td class="signal-name">sameAs external profiles in schema</td>
+        <td><span class="fail-badge">FAIL</span></td>
+        <td>0/2</td>
+        <td><span class="effort-pill effort-low">Low</span></td>
+        <td><span class="impact-pill impact-high">High</span></td>
+      </tr>
+      <tr>
+        <td><span class="signal-id">T4</span></td>
+        <td class="signal-name">On-domain blog or knowledge base</td>
+        <td><span class="fail-badge">FAIL</span></td>
+        <td>0/3</td>
+        <td><span class="effort-pill effort-high">High</span></td>
+        <td><span class="impact-pill impact-critical">Critical</span></td>
+      </tr>
+      <tr>
+        <td><span class="signal-id">T5</span></td>
+        <td class="signal-name">External citation signals</td>
+        <td><span class="partial-badge">PARTIAL</span></td>
+        <td>1/3</td>
+        <td><span class="effort-pill effort-medium">Medium</span></td>
+        <td><span class="impact-pill impact-high">High</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- T1 -->
+  <div class="signal-card">
+    <div class="signal-card-head pass">
+      <div class="signal-card-title"><span class="sig-id">T1</span><span class="sig-name">Extended meta tags — site-wide</span></div>
+      <span class="sig-score-tag pass">PASS — 4/4</span>
+    </div>
+    <div class="signal-card-body">
+      <div class="evidence-block">
+        <div class="evidence-label">Evidence</div>
+        <div class="evidence-text">All 6 extended meta tags confirmed present on every crawled page via global Next.js layout: meta name='author' content='Vovance', meta name='creator' content='Vovance', meta name='publisher' content='Vovance', meta name='robots' content='index, follow', meta name='googlebot' content='index, follow', meta name='keywords' (AI consulting, digital transformation, enterprise technology consulting, AI solutions, systems integration, custom software development, Marietta Georgia). Full pass — this is consistently the highest-quality meta signal category on the Vovance site.</div>
+      </div>
+      <div class="fix-block">
+        <div class="fix-label">Recommended Fix</div>
+        <div class="fix-text">No action required on extended meta presence. One improvement: the meta keywords tag is identical across all 6 pages — consider making keywords page-specific (e.g. /services/generative-engine-optimization keywords should include 'GEO, generative engine optimization, AI visibility, llms.txt, entity optimization, ChatGPT visibility').</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- T2 -->
+  <div class="signal-card">
+    <div class="signal-card-head fail">
+      <div class="signal-card-title"><span class="sig-id">T2</span><span class="sig-name">Named author / expert pages with E-E-A-T signals</span></div>
+      <span class="sig-score-tag fail">FAIL — 0/3</span>
+    </div>
+    <div class="signal-card-body">
+      <div class="evidence-block">
+        <div class="evidence-label">Evidence</div>
+        <div class="evidence-text">No named individual appears on any of the 6 crawled pages. The /about page tells the Vovance founding story through the 'Emerald Kingdom chronicle' narrative across 6 chapters — none of which name a founder, CTO, or team member. The /why-vovance page lists value propositions with no individual attributed. LinkedIn data confirms 11–50 employees and an Expert Vetted Upwork status — but none of this is surfaced on the website.</div>
+      </div>
+      <div class="fix-block">
+        <div class="fix-label">Recommended Fix</div>
+        <div class="fix-text">Create a /team or /about/leadership page with named founders and key team members — including photo, name, title, 2–3 sentences of expertise, and LinkedIn profile link. Add Person JSON-LD schema for each named individual (name, jobTitle, url, sameAs: LinkedIn URL). Cross-link from the About page. This single page creation addresses T2, T3 (via sameAs in schema), and significantly improves LLM entity confidence for Vovance as a human-led firm.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- T3 -->
+  <div class="signal-card">
+    <div class="signal-card-head fail">
+      <div class="signal-card-title"><span class="sig-id">T3</span><span class="sig-name">sameAs external profiles in schema</span></div>
+      <span class="sig-score-tag fail">FAIL — 0/2</span>
+    </div>
+    <div class="signal-card-body">
+      <div class="evidence-block">
+        <div class="evidence-label">Evidence</div>
+        <div class="evidence-text">No Organization schema exists on any page, making sameAs references structurally impossible. The Vovance LinkedIn profile (346 followers, confirmed active), Upwork Expert Vetted profile, and directory listings on Tracxn, Crunchbase, RocketReach, and Alignable are all unlinked from any structured data. AI engines cannot verify Vovance's LinkedIn profile as the same entity as the website.</div>
+      </div>
+      <div class="fix-block">
+        <div class="fix-label">Recommended Fix</div>
+        <div class="fix-text">Once Organization schema (S1) is implemented, populate the sameAs array with: Vovance LinkedIn company URL, Vovance Upwork profile URL (Expert Vetted — strong trust signal), Clutch profile URL (once created), and any Crunchbase or industry directory URLs that carry the updated AI consulting description. The Upwork Expert Vetted badge link in sameAs is particularly impactful as it provides third-party credentialing.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- T4 -->
+  <div class="signal-card">
+    <div class="signal-card-head fail">
+      <div class="signal-card-title"><span class="sig-id">T4</span><span class="sig-name">On-domain blog or knowledge base</span></div>
+      <span class="sig-score-tag fail">FAIL — 0/3</span>
+    </div>
+    <div class="signal-card-body">
+      <div class="evidence-block">
+        <div class="evidence-label">Evidence</div>
+        <div class="evidence-text">No on-domain blog, articles section, case studies, or knowledge base exists on vovance.com. The site has two interactive tools (/tools/maturity-scanner and /tools/digital-transformation-simulator) which are engagement assets but are not citable content. The entire site contains zero dated articles, zero authored posts, and zero industry commentary that AI engines can retrieve and cite. The copyright footer reads '2026' but this is the only recency signal on the site.</div>
+      </div>
+      <div class="fix-block">
+        <div class="fix-label">Recommended Fix</div>
+        <div class="fix-text">Launch a Vovance Insights or Knowledge section (/insights or /resources) and publish minimum 2 articles per month on enterprise AI and GEO topics. Priority first articles: 'What is Generative Engine Optimization? A Complete Guide for B2B Companies', 'How to Build an Enterprise AI Strategy in 5 Phases', 'llms.txt Explained: What It Is and Why Your Brand Needs One'. These articles become LLM citation candidates, build topical authority, and demonstrate the expertise Vovance sells as services.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- T5 -->
+  <div class="signal-card">
+    <div class="signal-card-head partial">
+      <div class="signal-card-title"><span class="sig-id">T5</span><span class="sig-name">External citation signals</span></div>
+      <span class="sig-score-tag partial">PARTIAL — 1/3</span>
+    </div>
+    <div class="signal-card-body">
+      <div class="evidence-block">
+        <div class="evidence-label">Evidence</div>
+        <div class="evidence-text">Vovance appears on Tracxn, Crunchbase, RocketReach, and Alignable — however, Tracxn and Crunchbase both describe Vovance as an 'eCommerce solution platform' rather than an AI consulting firm, providing misdirecting rather than reinforcing citations. The Upwork Expert Vetted badge (top 1% of all Upwork talent) is a meaningful third-party credential that is not displayed on the website and not referenced in schema. No Clutch.co or G2 profile was found.</div>
+      </div>
+      <div class="fix-block">
+        <div class="fix-label">Recommended Fix</div>
+        <div class="fix-text">Urgently update Crunchbase and Tracxn company descriptions to reflect current AI consulting positioning (remove all eCommerce/Magento/Shopify references). Create a Clutch.co profile and request reviews from 3–5 existing clients — Clutch ranks in Google page 1 for 'AI consulting Atlanta' queries and directly drives enterprise shortlisting. Display the Upwork Expert Vetted badge on the homepage with a verified link. Add all accurate external profile URLs to the Organization schema sameAs array (S1).</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════ PART 04 ═══════════════════ -->
+<div class="page" style="padding-top:0;">
+  <div class="part-header">
+    <div class="part-num">PART 04</div>
+    <div class="part-title">Benchmark Comparison</div>
+  </div>
+
+  <!-- Ambli AI -->
+  <div style="font-family:'Syne',sans-serif;font-size:.95rem;font-weight:600;color:var(--emerald);margin-bottom:14px;">
+    Ambli AI (ambli.ai) — recently audited comparable AI firm
+    <span style="font-family:'DM Mono',monospace;font-size:.68rem;font-weight:400;color:var(--gray);margin-left:8px;">Overall Score: 32/100</span>
+  </div>
+  <div style="font-size:.8rem;color:var(--gray);margin-bottom:16px;font-style:italic;">Comparable AI consulting and automation firm — audited same month</div>
+
+  <div style="background:var(--white);border:1px solid var(--rule);border-radius:12px;overflow:hidden;margin-bottom:28px;">
+    <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--rule);">
+      <div style="padding:10px 16px;font-size:.65rem;text-transform:uppercase;letter-spacing:.14em;font-weight:700;color:var(--red);border-right:1px solid var(--rule);">Their Advantages</div>
+      <div style="padding:10px 16px;font-size:.65rem;text-transform:uppercase;letter-spacing:.14em;font-weight:700;color:var(--leaf);">Your Advantages</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;">
+      <div style="padding:16px;border-right:1px solid var(--rule);">
+        <ol style="list-style:none;padding:0;">
+          <li style="font-size:.84rem;line-height:1.7;color:#334739;margin-bottom:12px;padding-left:22px;position:relative;"><span style="position:absolute;left:0;top:0;font-family:'Syne',sans-serif;font-weight:700;color:var(--red);font-size:.8rem;">1.</span>Named founders with photos and E-E-A-T signals on /global-partners — Navneet Patel, Sunny Patel, Thomas Dehli Cleve (GEO expert) and Rene Jones are citable named entities that Vovance entirely lacks.</li>
+          <li style="font-size:.84rem;line-height:1.7;color:#334739;margin-bottom:12px;padding-left:22px;position:relative;"><span style="position:absolute;left:0;top:0;font-family:'Syne',sans-serif;font-weight:700;color:var(--red);font-size:.8rem;">2.</span>Strategic partnership with Digital Thinking (Norway) — the world's recognized GEO benchmark firm — listed on /global-partners, creating a machine-readable authority link Vovance does not have.</li>
+          <li style="font-size:.84rem;line-height:1.7;color:#334739;padding-left:22px;position:relative;"><span style="position:absolute;left:0;top:0;font-family:'Syne',sans-serif;font-weight:700;color:var(--red);font-size:.8rem;">3.</span>On-domain blog (AI Labs at /ai-labs) with published editorial articles — even 1 article gives Ambli a citable content source Vovance has zero equivalent of.</li>
+        </ol>
+      </div>
+      <div style="padding:16px;">
+        <ol style="list-style:none;padding:0;">
+          <li style="font-size:.84rem;line-height:1.7;color:#334739;margin-bottom:12px;padding-left:22px;position:relative;"><span style="position:absolute;left:0;top:0;font-family:'Syne',sans-serif;font-weight:700;color:var(--leaf);font-size:.8rem;">1.</span>Vovance scores 38/100 overall vs Ambli's 32/100 — Vovance is ahead on geo meta tags (G5 full pass vs Ambli's full fail), extended meta tags (T1 full pass vs Ambli's full fail), canonical tags (E1 full pass vs Ambli's partial), and Open Graph coverage (E2 full pass vs Ambli's partial).</li>
+          <li style="font-size:.84rem;line-height:1.7;color:#334739;margin-bottom:12px;padding-left:22px;position:relative;"><span style="position:absolute;left:0;top:0;font-family:'Syne',sans-serif;font-weight:700;color:var(--leaf);font-size:.8rem;">2.</span>Vovance's FAQ volume is substantially larger — 28 FAQs across 4 pages vs Ambli's 4 FAQs on 1 page — giving Vovance a significantly larger citation surface area once FAQPage schema (S2) is applied.</li>
+          <li style="font-size:.84rem;line-height:1.7;color:#334739;padding-left:22px;position:relative;"><span style="position:absolute;left:0;top:0;font-family:'Syne',sans-serif;font-weight:700;color:var(--leaf);font-size:.8rem;">3.</span>Vovance has a dedicated GEO service page with a definitional opening and structured SEO/GEO comparison table — a more sophisticated GEO content asset than anything in Ambli's current site structure.</li>
+        </ol>
+      </div>
+    </div>
+    <div style="background:var(--pale);border-top:1px solid var(--rule);padding:12px 16px;font-size:.82rem;color:#2a4a33;line-height:1.65;">
+      <strong style="color:var(--mid);">Strategic Note:</strong> Both firms score zero on the entire Schema category — the first to implement Organization + FAQPage + Service schema gains a structural advantage in AI visibility that takes competitors months to recover. Vovance has the better FAQ content and GEO service positioning; implementing schema first is a significant competitive opportunity.
+    </div>
+  </div>
+
+  <!-- Digital Thinking -->
+  <div style="font-family:'Syne',sans-serif;font-size:.95rem;font-weight:600;color:var(--emerald);margin-bottom:6px;">
+    Digital Thinking (digitalthinking.no) — global GEO benchmark
+  </div>
+  <div style="font-size:.8rem;color:var(--gray);margin-bottom:16px;font-style:italic;">Industry GEO benchmark — cited by ChatGPT for GEO queries globally</div>
+
+  <div style="background:var(--white);border:1px solid var(--rule);border-radius:12px;overflow:hidden;margin-bottom:32px;">
+    <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--rule);">
+      <div style="padding:10px 16px;font-size:.65rem;text-transform:uppercase;letter-spacing:.14em;font-weight:700;color:var(--red);border-right:1px solid var(--rule);">Their Advantages</div>
+      <div style="padding:10px 16px;font-size:.65rem;text-transform:uppercase;letter-spacing:.14em;font-weight:700;color:var(--leaf);">Your Advantages</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;">
+      <div style="padding:16px;border-right:1px solid var(--rule);">
+        <ol style="list-style:none;padding:0;">
+          <li style="font-size:.84rem;line-height:1.7;color:#334739;margin-bottom:12px;padding-left:22px;position:relative;"><span style="position:absolute;left:0;top:0;font-family:'Syne',sans-serif;font-weight:700;color:var(--red);font-size:.8rem;">1.</span>llms.txt implemented and well-structured — Digital Thinking gives AI crawlers a curated content map that Vovance does not provide, giving them structural priority in AI engine content retrieval.</li>
+          <li style="font-size:.84rem;line-height:1.7;color:#334739;margin-bottom:12px;padding-left:22px;position:relative;"><span style="position:absolute;left:0;top:0;font-family:'Syne',sans-serif;font-weight:700;color:var(--red);font-size:.8rem;">2.</span>Named expert pages with institutional credentials and GEO-specific thought leadership — their founder is cited by name in AI assistant responses for GEO queries.</li>
+          <li style="font-size:.84rem;line-height:1.7;color:#334739;margin-bottom:12px;padding-left:22px;position:relative;"><span style="position:absolute;left:0;top:0;font-family:'Syne',sans-serif;font-weight:700;color:var(--red);font-size:.8rem;">3.</span>Explicit GEO positioning with proprietary tool (periscopify.com) as a named branded entity — creating a second schema-referenced entity beyond the company.</li>
+          <li style="font-size:.84rem;line-height:1.7;color:#334739;padding-left:22px;position:relative;"><span style="position:absolute;left:0;top:0;font-family:'Syne',sans-serif;font-weight:700;color:var(--red);font-size:.8rem;">4.</span>Consistent, verified brand description across all web properties — no eCommerce mismatch in external directories.</li>
+        </ol>
+      </div>
+      <div style="padding:16px;">
+        <ol style="list-style:none;padding:0;">
+          <li style="font-size:.84rem;line-height:1.7;color:#334739;margin-bottom:12px;padding-left:22px;position:relative;"><span style="position:absolute;left:0;top:0;font-family:'Syne',sans-serif;font-weight:700;color:var(--leaf);font-size:.8rem;">1.</span>Vovance's geo meta tags (all 5 types, site-wide) likely exceed Digital Thinking's implementation — this is a technical GEO signal where Vovance is already best-practice.</li>
+          <li style="font-size:.84rem;line-height:1.7;color:#334739;margin-bottom:12px;padding-left:22px;position:relative;"><span style="position:absolute;left:0;top:0;font-family:'Syne',sans-serif;font-weight:700;color:var(--leaf);font-size:.8rem;">2.</span>Vovance's breadth of service pages (9 named services with dedicated URLs and FAQs) gives a larger structured content surface for schema and citation building once JSON-LD is deployed.</li>
+          <li style="font-size:.84rem;line-height:1.7;color:#334739;padding-left:22px;position:relative;"><span style="position:absolute;left:0;top:0;font-family:'Syne',sans-serif;font-weight:700;color:var(--leaf);font-size:.8rem;">3.</span>Vovance's US market positioning with physical Georgia address and local geo coordinates targets the high-value North American enterprise market with geographic specificity Digital Thinking cannot claim locally.</li>
+        </ol>
+      </div>
+    </div>
+    <div style="background:var(--pale);border-top:1px solid var(--rule);padding:12px 16px;font-size:.82rem;color:#2a4a33;line-height:1.65;">
+      <strong style="color:var(--mid);">Strategic Note:</strong> Digital Thinking is the benchmark Vovance should explicitly target for GEO authority — because Vovance sells GEO services, being audibly stronger than the recognized GEO benchmark is a compelling market differentiator. The gap to close is entirely in schema, llms.txt, named experts, and blog content — all fixable within 30–60 days.
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════ PART 05 ═══════════════════ -->
+<div class="page" style="padding-top:0;">
+  <div class="part-header">
+    <div class="part-num">PART 05</div>
+    <div class="part-title">Next Steps with Vovance</div>
+  </div>
+
+  <div class="narrative" style="margin-bottom:32px;">
+    This report represents Vovance's strategic SEO + GEO assessment of Vovance as of May 2026. Each finding has been reviewed by Vovance's enterprise visibility specialists.
+    <br><br>
+    Implementing the Low-effort fixes alone moves the score significantly within two weeks. Vovance partners with leadership teams to translate this assessment into a 90-day execution roadmap.
+  </div>
+
+  <div class="cta-band">
+    <div class="cta-text">
+      <h3>Book a Strategic Session</h3>
+      <p>Apply this report with Vovance. We translate SEO + GEO audits into executable 90-day roadmaps — schema, llms.txt, entity cleanup, content, and authority signals that move your score from audited to optimized.</p>
+    </div>
+    <div class="cta-contact">
+      <a href="https://vovance.com">vovance.com</a>
+      <a href="mailto:contact@vovance.com">contact@vovance.com</a>
+      <a href="https://vovance.com" class="cta-btn">Apply This Report →</a>
+    </div>
+  </div>
+</div>
+
+<div class="page-footer">
+  CONFIDENTIAL — PREPARED BY VOVANCE &nbsp;·&nbsp; vovance.com
+</div>
+
+</body>
+</html>
